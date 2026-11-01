@@ -72,7 +72,7 @@ export const CertificationRequestList = () => {
         first / rows,
         rows,
         "id,desc",
-        null,
+        "NATIONAL",
       );
 
       setData(res.data.data);
@@ -387,7 +387,7 @@ export const CertificationRequestList = () => {
                 first / rows,
                 rows,
                 "id,desc",
-                null,
+                "NATIONAL",
               );
 
             return res.data.data;
