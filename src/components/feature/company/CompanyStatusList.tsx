@@ -7,7 +7,7 @@ import type { MenuItem } from "primereact/menuitem";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
 import { InputTextarea } from "primereact/inputtextarea";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import DynamicBreadcrumb from "../../common/DynamicBreadcrumb";
 import { DynamicTable } from "../../common/DynamicTable";
@@ -57,6 +57,7 @@ interface CompanyStatusListProps {
     | "APPROVAL_IN_PROGRESS"
   >;
   title?: string;
+  descriptionKey?: string;
 }
 
 type CompanyRequestStatus =
@@ -90,15 +91,33 @@ const isMappedStatus = (
       Object.prototype.hasOwnProperty.call(STATUS_LABELS, value),
   );
 
+function CompanyActionMenu({ items, label }: { items: MenuItem[]; label: string }) {
+  const menu = useRef<TieredMenu>(null);
+
+  return (
+    <div className="flex justify-center">
+      <TieredMenu model={items} popup ref={menu} />
+      <Button
+        icon="pi pi-ellipsis-v"
+        aria-label={label}
+        className="p-button-text p-button-sm"
+        onClick={(event) => menu.current?.toggle(event)}
+      />
+    </div>
+  );
+}
+
 export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   status,
   statuses,
   classificationType,
   title,
+  descriptionKey,
 }) => {
   const { t } = useTranslation();
   const toast = useRef<Toast>(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { hasPermission, withPermission } = useAuth();
   const [companies, setCompanies] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -120,9 +139,11 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   const primaryStatus = activeStatuses[0];
   const mappedStatuses = activeStatuses.filter(isMappedStatus);
   const resolvedClassification = classificationType;
+  const isBlacklistedList = resolvedClassification === "BLACKLISTED";
   const classificationRoutes: Partial<Record<NonNullable<typeof resolvedClassification>, string>> = {
     UNREVIEWED: "/company/under-review",
     SUSPENDED: "/company/suspended",
+    BLACKLISTED: "/company/blacklisted",
   };
   const activeSidebarPath =
     (resolvedClassification && classificationRoutes[resolvedClassification]) ||
@@ -146,13 +167,19 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
         size: rows,
         sort: "id,desc",
       };
-      const res = resolvedClassification
+      const res = isBlacklistedList
+        ? await CompanyService.getBlacklistedCompanies(requestParams)
+        : resolvedClassification
         ? await CompanyService.getPaginatedCompaniesByClassification(resolvedClassification, requestParams)
         : activeStatuses.length > 1
           ? await CompanyService.getPaginatedCompaniesByRequestStatuses(activeStatuses, requestParams)
           : await CompanyService.getPaginatedCompaniesByRequestStatus(primaryStatus!, requestParams);
-      setCompanies(res.data.data);
-      setTotalRecords(res.data.totalElements);
+      const total = res.data.totalElements ?? 0;
+      if (isBlacklistedList && first > 0 && first >= total) {
+        setFirst(Math.floor(Math.max(total - 1, 0) / rows) * rows);
+      }
+      setCompanies(res.data.data || []);
+      setTotalRecords(total);
     } catch (error) {
       toast.current?.show({
         severity: "error",
@@ -175,7 +202,8 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   };
 
   const submitWhitelist = async () => {
-    if (!whitelistDialog) return;
+    if (!whitelistDialog || classificationSaving) return;
+    setClassificationSaving(true);
     try {
       await CompanyService.changeClassification(
         whitelistDialog.id,
@@ -187,6 +215,8 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
       getCompanies();
     } catch {
       toast.current?.show({ severity: "error", summary: t("common.error"), detail: t("company.loadFailed"), life: 3000 });
+    } finally {
+      setClassificationSaving(false);
     }
   };
 
@@ -245,11 +275,11 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   };
 
   const actionTemplate = (rowData: any) => {
-    const menu = useRef<any>(null);
+    const rowClassification = isBlacklistedList ? "BLACKLISTED" : rowData.classificationType;
     const items: MenuItem[] = [
-      ...(rowData.classificationType !== "BLACKLISTED" ? [{ label: t("company.classification.blacklistButton"), icon: "pi pi-ban", command: () => changeClassification(rowData, "BLACKLISTED") }] : []),
-      ...(rowData.classificationType !== "WHITELISTED" ? [{ label: t("company.classification.whitelistButton"), icon: "pi pi-check", command: () => changeClassification(rowData, "WHITELISTED") }] : []),
-      ...(["WHITELISTED", "UNREVIEWED"].includes(rowData.classificationType) ? [{ label: t("company.classification.suspendButton"), icon: "pi pi-pause", command: () => changeClassification(rowData, "SUSPENDED") }] : []),
+      ...(rowClassification !== "BLACKLISTED" ? [{ label: t("company.classification.blacklistButton"), icon: "pi pi-ban", command: () => changeClassification(rowData, "BLACKLISTED") }] : []),
+      ...(rowClassification !== "WHITELISTED" ? [{ label: t("company.classification.whitelistButton"), icon: "pi pi-check", command: () => changeClassification(rowData, "WHITELISTED") }] : []),
+      ...(["WHITELISTED", "UNREVIEWED"].includes(rowClassification) ? [{ label: t("company.classification.suspendButton"), icon: "pi pi-pause", command: () => changeClassification(rowData, "SUSPENDED") }] : []),
       ...withPermission("UPDATE_COMPANY", {
         label: t("common.edit"),
         icon: "pi pi-pencil",
@@ -277,28 +307,24 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
           }),
       }),
     ];
-    return (
-      <div className="flex justify-center">
-        <TieredMenu model={items} popup ref={menu} />
-        <Button
-          icon="pi pi-ellipsis-v"
-          className="p-button-text p-button-sm"
-          onClick={(e) => menu.current.toggle(e)}
-        />
-      </div>
-    );
+    return <CompanyActionMenu items={items} label={t("common.action")} />;
   };
 
   const header = () => (
     <div className="mb-4 flex flex-col items-center justify-between gap-4 px-2 md:flex-row">
-      <div className="flex items-center gap-3">
-        <h2 className="text-2xl font-bold">{pageTitle}</h2>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 shadow-sm">
-          {totalRecords} {t("common.total")}
-        </span>
+      <div className="text-start">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-bold">{pageTitle}</h2>
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-800 shadow-sm">
+            {totalRecords} {t("common.total")}
+          </span>
+        </div>
+        {descriptionKey && (
+          <p className="mt-1 text-sm font-normal text-slate-600">{t(descriptionKey)}</p>
+        )}
       </div>
       <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
-        {classificationType === "BLACKLISTED" && hasPermission("ADD_COMPANY") && (
+        {isBlacklistedList && (
           <Button
             icon="pi pi-ban"
             label={t("company.classificationCreateBlacklist")}
@@ -308,14 +334,16 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
             onClick={() => setShowBlacklistRegistration(true)}
           />
         )}
-        {hasPermission("CREATE_COMPANY") && (
+        {!isBlacklistedList && hasPermission("ADD_COMPANY") && (
           <Button
             icon="pi pi-plus"
             label={t("company.create")}
             text
             raised
             severity="info"
-            onClick={() => navigate("/company/create")}
+            onClick={() => navigate("/company/create", {
+              state: { activeSidebarPath: pathname, companyListTitle: title },
+            })}
           />
         )}
         <Button
@@ -326,7 +354,7 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
           severity="info"
           onClick={getCompanies}
         />
-        <ExcelExport
+        {!isBlacklistedList && <ExcelExport
           data={companies}
           totalElements={totalRecords}
           fileName={`companies-${(resolvedClassification || activeStatuses.join("-")).toLowerCase()}`}
@@ -358,7 +386,7 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
                   );
             return activeStatuses.length > 1 ? res.data.data : res.data;
           }}
-        />
+        />}
       </div>
     </div>
   );
@@ -390,6 +418,9 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
       header: t("company.labels.companyName") || "Company Name",
       style: { minWidth: "240px" },
       body: (row: any) => {
+        if (isBlacklistedList) {
+          return <span className="font-semibold">{getCompanyDisplayName(row)}</span>;
+        }
         const currentLanguage = i18n.language;
         const companyName =
           currentLanguage === "dr"
@@ -459,6 +490,12 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
         </span>
       ),
     },
+    ...(isBlacklistedList ? [{
+      field: "address",
+      header: t("company.labels.address"),
+      style: { minWidth: "220px" },
+      body: (row: any) => <span>{row.address || t("common.notSpecified")}</span>,
+    }] : []),
     ...(["BLACKLISTED", "SUSPENDED"].includes(resolvedClassification || "") ? [{
       field: "classificationReason",
       header: t("company.classification.reasonLabel"),
@@ -470,7 +507,7 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
       body: actionTemplate,
       style: { width: "140px" },
     },
-  ];
+  ].filter((column) => !isBlacklistedList || !["logoUrl", "jawazNumber", "active"].includes(column.field ?? ""));
 
   const breadcrumbItems = [{ label: pageTitle, url: "" }];
 
@@ -480,10 +517,12 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
       <ConfirmDialog />
       <Dialog
         visible={!!whitelistDialog}
-        onHide={() => setWhitelistDialog(null)}
+        onHide={() => { if (!classificationSaving) setWhitelistDialog(null); }}
         modal
         draggable={false}
-        dir={dialogDirection}
+        closable={!classificationSaving}
+        closeOnEscape={!classificationSaving}
+        pt={{ root: { dir: dialogDirection } }}
         className="w-[calc(100vw-2rem)] max-w-lg overflow-hidden rounded-2xl"
         contentClassName="!px-6 !pb-6"
         header={<div className="flex items-center gap-3 text-start"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><i className="pi pi-check text-lg" /></span><span className="text-lg font-semibold text-slate-900">{t("company.classification.confirmWhitelistTitle", { name: getCompanyDisplayName(whitelistDialog) })}</span></div>}
@@ -495,8 +534,8 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
           </div>
           <p className="text-sm leading-6 text-slate-600">{t("company.classification.confirmWhitelist", { name: getCompanyDisplayName(whitelistDialog) })}</p>
           <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-4">
-            <Button label={t("common.cancel")} outlined severity="secondary" onClick={() => setWhitelistDialog(null)} className="rounded-lg" />
-            <Button label={t("common.yes")} icon="pi pi-check" severity="success" onClick={() => void submitWhitelist()} className="rounded-lg" />
+            <Button label={t("common.cancel")} outlined severity="secondary" disabled={classificationSaving} onClick={() => setWhitelistDialog(null)} className="rounded-lg" />
+            <Button label={t("common.yes")} icon="pi pi-check" severity="success" loading={classificationSaving} onClick={() => void submitWhitelist()} className="rounded-lg" />
           </div>
         </div>
       </Dialog>
@@ -507,7 +546,7 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
         draggable={false}
         closable={!classificationSaving}
         closeOnEscape={!classificationSaving}
-        dir={dialogDirection}
+        pt={{ root: { dir: dialogDirection } }}
         className="company-classification-dialog w-[calc(100vw-2rem)] max-w-lg overflow-hidden rounded-2xl"
         contentClassName="!px-6 !pb-6"
         header={

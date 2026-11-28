@@ -44,6 +44,7 @@ interface LocationState {
 
 const REGISTRATION_STORAGE_KEYS = [
   "certificationDraft",
+  "registrationStep",
   "certificationRequestId",
   "certificationType",
   "selectedCertificationType",
@@ -133,7 +134,7 @@ const Registration = () => {
       ? JSON.parse(storedRenewalCompanyData)
       : null;
 
-    if (state?.requestId && state?.certificationType) {
+    if (state?.certificationType && state.step === 2) {
       setSelectedCertificationType(
         state.selectedCertificationType || state.certificationType,
       );
@@ -142,7 +143,7 @@ const Registration = () => {
         type: state.certificationType,
         domesticCategory: state.domesticCategory || "",
         requestType: state.requestType || "",
-        requestId: state.requestId,
+        requestId: state.requestId || 0,
       });
       setRenewalCompanyData(state.renewalCompanyData || parsedRenewalCompanyData);
       if (state.step) setStep(state.step);
@@ -183,9 +184,15 @@ const Registration = () => {
     }
 
     // Also try to get companyId from session storage
-    const storedCompanyId = sessionStorage.getItem("companyId");
+    const storedCompanyId = sessionStorage.getItem("companyId") || localStorage.getItem("companyId");
     if (storedCompanyId) {
       setCompanyId(parseInt(storedCompanyId));
+    }
+    if (storedDraft) {
+      const savedStep = Number(localStorage.getItem("registrationStep"));
+      if (savedStep === 2 || (storedCompanyId && [3, 4, 5].includes(savedStep))) {
+        setStep(savedStep);
+      }
     }
 
 
@@ -278,10 +285,13 @@ const Registration = () => {
   const handleCompanySuccess = (id: number) => {
     setCompanyId(id);
     sessionStorage.setItem("companyId", id.toString());
+    localStorage.setItem("companyId", id.toString());
+    localStorage.setItem("registrationStep", "3");
     setStep(3);
   };
 
   const handleContactSuccess = () => {
+    localStorage.setItem("registrationStep", "4");
     setStep(4);
     showToast(
       "success",
@@ -291,6 +301,7 @@ const Registration = () => {
   };
 
   const handleAttachmentSuccess = () => {
+    localStorage.setItem("registrationStep", "5");
     setStep(5);
     showToast(
       "success",
@@ -306,7 +317,7 @@ const Registration = () => {
   };
 
   const handleFinalSubmit = async () => {
-    if (!certificationInfo?.requestId) {
+    if (!certificationInfo?.type || !companyId || isSubmitting) {
       showToast(
         "error",
         t("common.error"),
@@ -319,10 +330,38 @@ const Registration = () => {
     setShowConfirmationModal(false);
 
     try {
+      const draft = JSON.parse(localStorage.getItem("certificationDraft") || "null");
+      let requestId = certificationInfo.requestId || draft?.id;
+      if (!requestId) {
+        if (!draft?.requestData) {
+          showToast("error", t("common.error"), t("registration.toasts.noRequestError"));
+          return;
+        }
+        const created = await handleApi(
+          () => CertificationRequestService.create({
+            ...draft.requestData,
+            company: { id: companyId },
+          }),
+          () => {},
+          (summary, detail) =>
+            showToast("error", summary, detail || t("common.somethingWentWrong")),
+          t,
+        );
+        if (!created) return;
+        requestId = created.data?.data?.id || created.data?.id;
+        if (!requestId) {
+          showToast("error", t("common.error"), t("registration.toasts.noRequestError"));
+          return;
+        }
+        setCertificationInfo({ ...certificationInfo, requestId });
+        localStorage.setItem("certificationDraft", JSON.stringify({ ...draft, id: requestId }));
+        sessionStorage.setItem("certificationRequestId", String(requestId));
+      }
+
       const response = await handleApi(
         () =>
           CertificationRequestService.submitAndReview(
-            certificationInfo.requestId,
+            requestId,
             "SUBMITTED",
             companyId ?? undefined,
           ),
@@ -494,6 +533,7 @@ const Registration = () => {
     setStep(1);
     setSelectedCertificationType("");
     setCertificationInfo(null);
+    localStorage.removeItem("registrationStep");
     localStorage.removeItem("selectedCertificationType");
     sessionStorage.removeItem("selectedCertificationType");
   };

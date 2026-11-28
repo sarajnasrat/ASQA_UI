@@ -48,6 +48,9 @@ const findMatchingMenu = (pathname: string, items: unknown[]) =>
 const getRoutePermission = (pathname: string) => {
   const pathSegments = normalizePath(pathname).split("/").filter(Boolean);
   const normalizedPath = normalizePath(pathname);
+  if (normalizedPath === "/company/create") {
+    return "ADD_COMPANY";
+  }
   if (
     normalizedPath === "/manage-certification-request" ||
     normalizedPath.startsWith("/certification-request/manage/")

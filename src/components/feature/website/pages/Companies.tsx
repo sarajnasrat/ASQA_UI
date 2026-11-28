@@ -228,13 +228,13 @@ const Companies = ({ blacklisted = false }: { blacklisted?: boolean }) => {
                     <table className="min-w-full text-left text-sm">
                       <thead className="bg-linear-to-r from-blue-600 to-indigo-600 text-white">
                         <tr>
-                          <th className="px-5 py-4 font-semibold">#</th>
+                          <th className="px-5 py-4 font-semibold">{t('company.labels.number')}</th>
                           <th className="px-5 py-4 font-semibold">{t('company.labels.companyName')}</th>
                           <th className="px-5 py-4 font-semibold">{t('company.labels.email')}</th>
                           <th className="px-5 py-4 font-semibold">{t('company.labels.phoneNumber')}</th>
                           <th className="px-5 py-4 font-semibold">{t('company.labels.companyType')}</th>
                           <th className="px-5 py-4 font-semibold">{t('company.labels.address')}</th>
-                          <th className="px-5 py-4 font-semibold"><span className="inline-flex items-center gap-2"><Ban className="h-4 w-4 text-red-200" />{t('company.classification.reason')}</span></th>
+                          <th className="px-5 py-4 font-semibold"><span className="inline-flex items-center gap-2"><Ban className="h-4 w-4 text-red-200" />{t('company.classification.reasonLabel')}</span></th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-100">
@@ -245,7 +245,7 @@ const Companies = ({ blacklisted = false }: { blacklisted?: boolean }) => {
                             <td className="min-w-52 px-5 py-4 font-semibold text-gray-900">{displayName}</td>
                             <td className="whitespace-nowrap px-5 py-4 text-gray-600">{company.email || '—'}</td>
                             <td className="whitespace-nowrap px-5 py-4 text-gray-600">{company.phoneNumber || '—'}</td>
-                            <td className="whitespace-nowrap px-5 py-4 text-gray-600">{company.companyType?.replace(/_/g, ' ') || '—'}</td>
+                            <td className="whitespace-nowrap px-5 py-4 text-gray-600">{company.companyType ? t(`company.typeOptions.${company.companyType}`, company.companyType.replace(/_/g, ' ')) : '—'}</td>
                             <td className="min-w-56 px-5 py-4 text-gray-600">{company.address || company.mainBranchAddress || '—'}</td>
                             <td className="min-w-64 px-5 py-4 text-indigo-700"><span className="inline-flex items-start gap-2"><Ban className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />{company.classificationReason || '—'}</span></td>
                           </tr>;

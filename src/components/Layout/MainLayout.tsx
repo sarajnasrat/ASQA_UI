@@ -160,7 +160,8 @@ export const MainLayout = () => {
         <main className="flex-1 overflow-y-auto p-1 sm:p-4 lg:p-1 bg-gray-50">
           <div className="max-w-full mx-auto">
             <Routes key={i18n.language}>
-              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="dashboard" element={<Dashboard key="NATIONAL" scope="NATIONAL" />} />
+              <Route path="international-dashboard" element={<Dashboard key="INTERNATIONAL" scope="INTERNATIONAL" />} />
               <Route
                 path="users"
                 element={
@@ -390,11 +391,11 @@ export const MainLayout = () => {
               <Route path="company" element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyList /></ProtectedRoute>} />
               <Route
                 path="company/certificate-issued"
-                element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyStatusList classificationType="WHITELISTED" status="CERTIFICATION_ISSUED" title="company.positiveTitle" /></ProtectedRoute>}
+                element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyStatusList classificationType="WHITELISTED" status="CERTIFICATION_ISSUED" title="company.positiveTitle" descriptionKey="company.listDescriptions.positive" /></ProtectedRoute>}
               />
               <Route
                 path="company/certification-issued"
-                element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyStatusList classificationType="WHITELISTED" status="CERTIFICATION_ISSUED" title="company.positiveTitle" /></ProtectedRoute>}
+                element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyStatusList classificationType="WHITELISTED" status="CERTIFICATION_ISSUED" title="company.positiveTitle" descriptionKey="company.listDescriptions.positive" /></ProtectedRoute>}
               />
               <Route
                 path="company/rejected"
@@ -403,6 +404,7 @@ export const MainLayout = () => {
                     key="company-rejected"
                     status="REJECTED"
                     title="company.rejectedTitle"
+                    descriptionKey="company.listDescriptions.negative"
                   />
                 }
               />
@@ -413,6 +415,7 @@ export const MainLayout = () => {
                   <CompanyStatusList
                     classificationType="SUSPENDED"
                     title="company.classification.statusOptions.SUSPENDED"
+                    descriptionKey="company.listDescriptions.suspended"
                   />
                 }
               />
@@ -422,6 +425,7 @@ export const MainLayout = () => {
                   <CompanyStatusList
                     classificationType="UNREVIEWED"
                     title="company.classification.statusOptions.UNREVIEWED"
+                    descriptionKey="company.listDescriptions.unreviewed"
                   />
                 }
               />

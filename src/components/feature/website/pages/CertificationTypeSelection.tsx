@@ -15,7 +15,7 @@ import { useToast } from "../../../../hooks/ToastContext";
 
 const STORAGE_KEY = "certificationDraft";
 
-const normalizeCertificationScope = (value?: string) => {
+const normalizeCertificationScope = (value?: string | null) => {
   if (value === "INTERNAL") return "NATIONAL";
   if (value === "EXTERNAL") return "INTERNATIONAL";
   return value || "";
@@ -395,46 +395,50 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
     const savedDraft = localStorage.getItem(STORAGE_KEY);
     const draft = savedDraft ? JSON.parse(savedDraft) : null;
 
-    let response;
-    let requestId;
+    const requestId = draft?.id || 0;
 
-    if (draft?.id) {
-      response = await handleApi(
+    if (requiresJawazNumber && !requestId) {
+      const validation = await handleApi(
+        () => CertificationRequestService.validateCreation(requestData),
+        () => {},
+        showError,
+        t,
+      );
+      if (!validation) {
+        setIsSubmitting(false);
+        return;
+      }
+    }
+
+    if (requestId) {
+      const response = await handleApi(
         () => CertificationRequestService.update(draft.id, requestData),
         showSuccess,
         showError,
         t,
       );
 
-      if (response) {
-        requestId = draft.id;
-      }
-    } else {
-      response = await handleApi(
-        () => CertificationRequestService.create(requestData),
-        showSuccess,
-        showError,
-        t,
-      );
-
-      if (response) {
-        requestId = response.data?.id || response.data?.data?.id;
+      if (!response) {
+        setIsSubmitting(false);
+        return;
       }
     }
 
-    if (response && requestId) {
+    if (onSuccess || isStandalone) {
       const draftToSave = {
         id: requestId,
         selectedCertificationType: formData.certificationType,
         certificationType: actualCertificationType,
         domesticCategory: formData.domesticCategory,
         requestType: formData.requestType,
-        certificationMainType: formData.mainType,
+        certificationMainType: requestData.certificationScope,
         jawazNumber: formData.jawazNumber,
+        requestData,
       };
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(draftToSave));
-      sessionStorage.setItem("certificationRequestId", String(requestId));
+      localStorage.setItem("registrationStep", "2");
+      if (requestId) sessionStorage.setItem("certificationRequestId", String(requestId));
       sessionStorage.setItem("selectedCertificationType", formData.certificationType);
       sessionStorage.setItem("certificationType", actualCertificationType);
       sessionStorage.setItem("domesticCategory", formData.domesticCategory);

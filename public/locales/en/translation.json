@@ -399,6 +399,13 @@
     "classificationCreateBlacklist": "Add Blacklist Company",
     "classificationReasonRequired": "Blacklist reason is required",
     "classificationReasonPlaceholder": "Enter the reason for blacklisting this company",
+    "listDescriptions": {
+      "positive": "Companies currently on the whitelist. They can be added when a certificate is issued or by a manual classification change.",
+      "negative": "Companies with a rejected certification request. A manual blacklist entry alone does not place a company on this list.",
+      "blacklisted": "Companies currently on the manual blacklist. Staff can add a company here even if it has never submitted a certification request.",
+      "suspended": "Companies currently classified as suspended. Suspension prevents them from submitting new certification requests.",
+      "unreviewed": "Companies currently classified as unreviewed. This includes companies that have never submitted a certification request."
+    },
     "rejectedTitle": "Evaluated Negative Companies",
     "positiveTitle": "Evaluated Positive Companies",
     "classificationBlacklistedCreated": "Blacklisted company created successfully",
@@ -486,6 +493,7 @@
       "companyOwnerNamePs": "Company Owner Name (PS)",
       "companyOwnerName": "Owner Name",
       "companyType": "Company Type",
+      "number": "No.",
       "noSocialLinksAdded": "No social links added yet. Click 'Add Link' to add social media links.",
       "categories": "Categories",
       "addLink": "Add Social Link",
@@ -557,7 +565,8 @@
     },
     "validation": {
       "companyOwnerNameEn": {
-        "required": "Owner name (English) is required"
+        "required": "Owner name (English) is required",
+        "invalidCharacters": "Enter the company owner’s name using English letters, spaces, and these punctuation marks: & . , ' ’ ( ) - /"
       },
       "companyOwnerNameDr": {
         "required": "Owner name (Dari) is required"
@@ -2347,6 +2356,10 @@
     }
   },
   "dashboard": {
+    "scopeTitles": {
+      "NATIONAL": "National Dashboard",
+      "INTERNATIONAL": "International Dashboard"
+    },
     "title": "Dashboard",
     "subtitle": "Overview of your certification system",
     "cards": {

@@ -137,14 +137,16 @@ export const CompanyList: React.FC = () => {
         </span>
       </div>
       <div className="flex w-full flex-col gap-3 sm:flex-row md:w-auto">
-        {hasPermission("CREATE_COMPANY") && (
+        {hasPermission("ADD_COMPANY") && (
           <Button
             icon="pi pi-plus"
             label={t("company.create")}
             text
             raised
             severity="info"
-            onClick={() => navigate("/company/create")}
+            onClick={() => navigate("/company/create", {
+              state: { activeSidebarPath: "/company" },
+            })}
           />
         )}
         <Button

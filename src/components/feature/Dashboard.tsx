@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import DashboardService from "../../services/dashboard.service";
+import DashboardService, { type CertificationScope } from "../../services/dashboard.service";
 import {
   Users,
   Building2,
@@ -8,7 +8,6 @@ import {
   FileCheck,
   TrendingUp,
   XCircle,
-  CheckCircle2,
 } from "lucide-react";
 import {
   Chart as ChartJS,
@@ -25,7 +24,6 @@ import {
 } from "chart.js";
 import { Bar, Pie, Line } from "react-chartjs-2";
 import { Skeleton } from "primereact/skeleton";
-import "./Dashboard.css";
 
 // Register ChartJS components
 ChartJS.register(
@@ -47,33 +45,18 @@ interface MonthlyUser {
   count: number;
 }
 
-interface DashboardData {
-  totalCertificationRequests: number;
-  totalCertifications: number;
-  totalUsers: number;
-  totalCompanies: number;
-  totalActiveUsers: number;
-  totalInActiveUsers: number;
-  totalActiveCompany: number;
-  totalInActiveCompany: number;
-  totalCommitee: number;
-  totalActiveCommitee: number;
-  totalInActiveCommitee: number;
-  totalMenu: number;
-  totalSubmittedRequest: number;
-  totalRejectedRequest: number;
-  inProgressRequest: number;
-  totalCompletedRequest: number;
-  userLastSixMonth: MonthlyUser[];
-  requestStatusCounts: Record<string, number>;
-  certificationStatusCounts: Record<string, number>;
+interface StatusSummary {
+  total: number;
+  statuses: Record<string, number>;
 }
 
-interface AdminDashboardResponse {
-  certificationRequest: {
-    total: number;
-    statuses: Record<string, number>;
-  };
+interface ScopeSummary {
+  certificationRequest: StatusSummary;
+  certification: StatusSummary;
+}
+
+interface AdminDashboardResponse extends ScopeSummary {
+  scope: CertificationScope;
   user: {
     total: number;
     active: number;
@@ -85,26 +68,41 @@ interface AdminDashboardResponse {
     active: number;
     inactive: number;
   };
-  certification: {
-    total: number;
-    statuses: Record<string, number>;
-  };
 }
 
-interface StatCard {
-  title: string;
+const metricTones = {
+  request: "bg-sky-50 text-sky-700 ring-sky-100",
+  certification: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+  company: "bg-violet-50 text-violet-700 ring-violet-100",
+} as const;
+
+const metricGrid = "grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-5";
+const metricSurface = "min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm";
+
+interface DashboardMetricProps {
+  label: string;
   value: number;
-  icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  bgColor: string;
-  borderColor: string;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-  };
+  icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+  tone: keyof typeof metricTones;
 }
 
-export const Dashboard: React.FC = () => {
+const DashboardMetric = ({ label, value, icon: Icon, tone }: DashboardMetricProps) => (
+  <div className={`${metricSurface} grid grid-cols-1 grid-rows-[auto_1fr] gap-3 px-4 py-3.5 motion-safe:transition-[border-color,box-shadow] hover:border-slate-300 hover:shadow-md`}>
+    <dt className="row-start-2 self-start border-t border-slate-100 pt-2.5 text-sm font-medium leading-snug text-slate-600 [overflow-wrap:anywhere]">
+      {label}
+    </dt>
+    <dd className="row-start-1 flex items-center justify-between gap-2">
+      <span className="min-w-0 text-2xl leading-none font-semibold break-all text-slate-950 tabular-nums sm:text-3xl">
+        {value.toLocaleString()}
+      </span>
+      <span aria-hidden="true" className={`grid size-9 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${metricTones[tone]}`}>
+        <Icon className="size-[18px]" aria-hidden={true} />
+      </span>
+    </dd>
+  </div>
+);
+
+export const Dashboard: React.FC<{ scope: CertificationScope }> = ({ scope }) => {
   const { t, i18n } = useTranslation();
   const requestChartStatuses = [
     "UNDER_REVIEW",
@@ -115,7 +113,7 @@ export const Dashboard: React.FC = () => {
     "INSPECTION_PAYMENT_PENDING",
   ];
   const [dashboardData, setDashboardData] =
-    React.useState<DashboardData | null>(null);
+    React.useState<AdminDashboardResponse | null>(null);
   const [loading, setLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -123,34 +121,13 @@ export const Dashboard: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await DashboardService.getDashboardData();
+      const response = await DashboardService.getDashboardData(scope);
       const dto: AdminDashboardResponse = response.data.data;
-      const requestStatuses = dto.certificationRequest?.statuses || {};
-      const completedStatuses = ["CERTIFICATION_ISSUED", "UNDER_SUPERVISION"];
-      const sumStatuses = (statuses: string[]) =>
-        statuses.reduce((total, status) => total + (requestStatuses[status] || 0), 0);
-
-      setDashboardData({
-        totalCertificationRequests: dto.certificationRequest?.total || 0,
-        totalCertifications: dto.certification?.total || 0,
-        totalUsers: dto.user?.total || 0,
-        totalCompanies: dto.company?.total || 0,
-        totalActiveUsers: dto.user?.active || 0,
-        totalInActiveUsers: dto.user?.inactive || 0,
-        totalActiveCompany: dto.company?.active || 0,
-        totalInActiveCompany: dto.company?.inactive || 0,
-        totalCommitee: 0,
-        totalActiveCommitee: 0,
-        totalInActiveCommitee: 0,
-        totalMenu: 0,
-        totalSubmittedRequest: requestStatuses.SUBMITTED || 0,
-        totalRejectedRequest: requestStatuses.REJECTED || 0,
-        inProgressRequest: sumStatuses(requestChartStatuses),
-        totalCompletedRequest: sumStatuses(completedStatuses),
-        userLastSixMonth: dto.user?.registrationsLastSixMonths || [],
-        requestStatusCounts: requestStatuses,
-        certificationStatusCounts: dto.certification?.statuses || {},
-      });
+      if (dto?.scope !== scope) {
+        setError(t("dashboard.errors.unableToFetch"));
+        return;
+      }
+      setDashboardData(dto);
     } catch (error) {
       const errorMessage =
         error instanceof Error
@@ -172,11 +149,11 @@ export const Dashboard: React.FC = () => {
     if (!dashboardData) return { labels: [], datasets: [] };
 
     return {
-      labels: dashboardData.userLastSixMonth.map((item) => item.month),
+      labels: dashboardData.user.registrationsLastSixMonths.map((item) => item.month),
       datasets: [
         {
           label: t("dashboard.charts.users"),
-          data: dashboardData.userLastSixMonth.map((item) => item.count),
+          data: dashboardData.user.registrationsLastSixMonths.map((item) => item.count),
           borderColor: "#6366F1",
           backgroundColor: "rgba(99, 102, 241, 0.1)",
           fill: true,
@@ -199,8 +176,8 @@ export const Dashboard: React.FC = () => {
       datasets: [
         {
           data: [
-            dashboardData.totalActiveUsers,
-            dashboardData.totalInActiveUsers,
+            dashboardData.user.active,
+            dashboardData.user.inactive,
           ],
           backgroundColor: ["#10B981", "#6B7280"],
           borderColor: ["#fff", "#fff"],
@@ -218,8 +195,8 @@ export const Dashboard: React.FC = () => {
       datasets: [
         {
           data: [
-            dashboardData.totalActiveCompany,
-            dashboardData.totalInActiveCompany,
+            dashboardData.company.active,
+            dashboardData.company.inactive,
           ],
           backgroundColor: ["#10B981", "#6B7280"],
           borderColor: ["#fff", "#fff"],
@@ -243,16 +220,9 @@ export const Dashboard: React.FC = () => {
         {
           label: t("dashboard.charts.numberOfRequests"),
           data: requestChartStatuses.map(
-            (status) => dashboardData.requestStatusCounts[status] || 0,
+            (status) => dashboardData.certificationRequest.statuses[status] ?? 0,
           ),
-          backgroundColor: [
-            "rgba(59, 130, 246, 0.8)",
-            "rgba(16, 185, 129, 0.8)",
-            "rgba(139, 92, 246, 0.8)",
-            "rgba(239, 68, 68, 0.8)",
-          ],
-          borderColor: ["#3B82F6", "#10B981", "#8B5CF6", "#EF4444"],
-          borderWidth: 1,
+          backgroundColor: "#3B82F6",
           borderRadius: 8,
         },
       ],
@@ -284,7 +254,7 @@ export const Dashboard: React.FC = () => {
           label: function (context: any) {
             let label = context.dataset.label || "";
             if (label) label += ": ";
-            label += context.parsed.y || context.parsed;
+            label += context.parsed.y ?? context.parsed;
             return label;
           },
         },
@@ -375,16 +345,15 @@ export const Dashboard: React.FC = () => {
           <Skeleton width="200px" height="32px" />
         </div>
 
-        {/* Stats Cards Skeleton */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 mb-6">
-          {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => (
-            <div key={item} className="bg-white rounded-b-md rounded-t-md border border-indigo-100 p-3">
-              <div className="flex items-center justify-between mb-3">
-                <Skeleton width="80px" height="16px" />
-                <Skeleton shape="circle" size="36px" />
+        <div aria-hidden="true" className={`${metricGrid} mb-6`}>
+          {Array.from({ length: 8 }, (_, index) => (
+            <div key={index} className={`${metricSurface} px-4 py-3.5`}>
+              <div className="flex items-center justify-between gap-2">
+                <Skeleton width="2rem" height="1.75rem" />
+                <Skeleton width="2.25rem" height="2.25rem" borderRadius="0.75rem" />
               </div>
-              <div className="mx-auto text-center">
-                <Skeleton width="60px" height="28px" className="mx-auto" />
+              <div className="mt-3 border-t border-slate-100 pt-2.5">
+                <Skeleton width="75%" height="0.875rem" />
               </div>
             </div>
           ))}
@@ -448,107 +417,29 @@ export const Dashboard: React.FC = () => {
     );
   }
 
-  const statsCards: StatCard[] = [
-    {
-      title: t("dashboard.cards.totalUsers"),
-      value: dashboardData.totalUsers,
-      icon: Users,
-      color: "text-indigo-600",
-      bgColor: "bg-indigo-50",
-      borderColor: "border-indigo-100",
-    },
-    {
-      title: t("dashboard.cards.activeUsers"),
-      value: dashboardData.totalActiveUsers,
-      icon: Users,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
-      borderColor: "border-emerald-100",
-    },
-    {
-      title: t("dashboard.cards.inProgressRequests"),
-      value: dashboardData.inProgressRequest,
-      icon: FileCheck,
-      color: "text-blue-600",
-      bgColor: "bg-blue-50",
-      borderColor: "border-blue-100",
-    },
-    {
-      title: t("dashboard.cards.totalCompanies"),
-      value: dashboardData.totalCompanies,
-      icon: Building2,
-      color: "text-purple-600",
-      bgColor: "bg-purple-50",
-      borderColor: "border-purple-100",
-    },
-    {
-      title: t("dashboard.cards.certificationRequests"),
-      value: dashboardData.totalCertificationRequests,
-      icon: FileCheck,
-      color: "text-orange-600",
-      bgColor: "bg-orange-50",
-      borderColor: "border-orange-100",
-    },
-    {
-      title: t("dashboard.cards.certifications"),
-      value: dashboardData.totalCertifications,
-      icon: Award,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
-      borderColor: "border-emerald-100",
-    },
-    {
-      title: t("dashboard.cards.completedRequests"),
-      value: dashboardData.totalCompletedRequest,
-      icon: CheckCircle2,
-      color: "text-green-600",
-      bgColor: "bg-green-50",
-      borderColor: "border-green-100",
-    },
+  const companyStatsCards = [
+    { title: t("dashboard.cards.totalCompanies"), value: dashboardData.company.total },
+    { title: t("dashboard.status.active"), value: dashboardData.company.active },
+    { title: t("dashboard.status.inactive"), value: dashboardData.company.inactive },
   ];
 
-  const requestStatusCards = Object.entries(dashboardData.requestStatusCounts).filter(
-    ([status]) =>
-      status !== "CONTRACT_PENDING" && status !== "INSPECTION_PAYMENT_PENDING",
-  ).map(
-    ([status, value]) => ({
-      status,
-      value,
-      label: t(
-        `certificationRequest.statusOptions.dashboard.${status}`,
-        t(`certificationRequest.statusOptions.${status}`, status.replaceAll("_", " ")),
-      ),
-    }),
-  );
-
-  const certificationStatusCards = Object.entries(
-    dashboardData.certificationStatusCounts,
-  ).map(([status, value]) => ({
-      status,
-      value,
-      label: t(
-        `certification.statusOptions.${status}`,
-        status.replaceAll("_", " "),
-      ),
-    }));
-
-  const companyStatsCards: StatCard[] = [
-    statsCards[3], // Companies
+  const { certificationRequest, certification } = dashboardData;
+  const summaries = [
     {
-      title: t("dashboard.status.active"),
-      value: dashboardData.totalActiveCompany,
-      icon: Building2,
-      color: "text-emerald-600",
-      bgColor: "bg-emerald-50",
-      borderColor: "border-emerald-100",
+      key: "certificationRequest",
+      title: t("dashboard.cards.certificationRequests"),
+      summary: certificationRequest,
+      icon: FileCheck,
+      tone: "request" as const,
+      headingClass: "text-blue-700",
     },
     {
-      title: t("dashboard.status.inactive"),
-      value: dashboardData.totalInActiveCompany,
-      icon: Building2,
-      color: "text-gray-600",
-      bgColor: "bg-gray-50",
-      borderColor: "border-gray-200",
+      key: "certification",
+      title: t("dashboard.cards.certifications"),
+      summary: certification,
+      icon: Award,
+      tone: "certification" as const,
+      headingClass: "text-emerald-700",
     },
   ];
 
@@ -559,7 +450,7 @@ export const Dashboard: React.FC = () => {
         <div className="mb-6">
           <div className={`${i18n.language === "ps" || i18n.language === "dr" ? "border-r-4 pr-4" : "border-l-4 pl-4"} border-indigo-500`}>
             <h1 className="text-2xl font-bold text-gray-800">
-              {t("dashboard.title")}
+              {t(`dashboard.scopeTitles.${scope}`)}
             </h1>
             <p className="text-sm text-gray-500 mt-1">
               {t("dashboard.subtitle")}
@@ -567,94 +458,45 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Stats Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 mb-6">
-          <div className="col-span-full flex items-center gap-2  pb-2">
-            <span className="h-2 w-2 rounded-full bg-blue-600" />
-            <h2 className="text-sm font-semibold text-blue-700">{t("dashboard.cards.certificationRequests")}</h2>
-          </div>
-          {requestStatusCards.map(({ status, value, label }) => (
-            <div key={`request-${status}`} className="dash-card dash-card-blue group">
-              <div className="dash-card-orb" />
-              <div className="dash-card-head"><p title={label}>{label}</p>
-                <div className="dash-card-icon"><FileCheck className="h-5 w-5" /></div>
-              </div>
-              <p className="dash-card-value">{value.toLocaleString()}</p>
+        <section className="mb-6 space-y-6">
+          {summaries.map(({ key, title, summary, icon, tone, headingClass }) => (
+            <div key={key}>
+              <h2 className={`mb-2 text-sm font-semibold ${headingClass}`}>
+                {title} ({summary.total.toLocaleString()})
+              </h2>
+              <dl className={metricGrid}>
+                {Object.entries(summary.statuses).map(([status, count]) => {
+                  const label = t(
+                    key === "certificationRequest"
+                      ? `certificationRequest.statusOptions.dashboard.${status}`
+                      : `certification.statusOptions.${status}`,
+                    t(`${key}.statusOptions.${status}`, status.replaceAll("_", " ")),
+                  );
+                  return (
+                    <DashboardMetric key={status} label={label} value={count} icon={icon} tone={tone} />
+                  );
+                })}
+              </dl>
             </div>
           ))}
-          <div className="col-span-full mt-2 flex items-center gap-2 border-b border-emerald-100 pb-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-600" />
-            <h2 className="text-sm font-semibold text-emerald-700">{t("dashboard.cards.certifications")}</h2>
-          </div>
-          {certificationStatusCards.map(({ status, value, label }) => (
-            <div key={`certification-${status}`} className="dash-card dash-card-green group">
-              <div className="dash-card-orb" />
-              <div className="dash-card-head"><p title={label}>{label}</p>
-                <div className="dash-card-icon"><Award className="h-5 w-5" /></div>
-              </div>
-              <p className="dash-card-value">{value.toLocaleString()}</p>
-            </div>
-          ))}
-          <div className="col-span-full mt-2 flex items-center gap-2 border-b border-purple-100 pb-2">
-            <span className="h-2 w-2 rounded-full bg-purple-600" />
-            <h2 className="text-sm font-semibold text-purple-700">{t("dashboard.cards.totalCompanies")}</h2>
-          </div>
-          {companyStatsCards.map((stat, index) => (
-            <div key={`company-${index}`} className="dash-card dash-card-purple group">
-              <div className="dash-card-orb" />
-              <div className="dash-card-head"><p>{stat.title}</p>
-                <div className="dash-card-icon"><stat.icon className="h-5 w-5" /></div>
-              </div>
-              <p className="dash-card-value">{stat.value.toLocaleString()}</p>
-            </div>
-          ))}
-        </div>
+        </section>
 
-        {/* Status summaries are represented in the cards above. */}
-        {/*
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-6">
-          <div className="rounded-xl border border-blue-100 bg-white p-4 shadow-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-semibold text-gray-800">
-                  {t("dashboard.cards.certificationRequests")}
-                </h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  {t("dashboard.charts.requestStatusOverview")}
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {requestStatusCards.map(({ status, value, label }) => (
-                <div key={status} className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                  <p className="truncate text-xs text-gray-500" title={label}>{label}</p>
-                  <p className="mt-1 text-xl font-bold text-gray-800">{value.toLocaleString()}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-emerald-100 bg-white p-4 shadow-sm">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="text-sm font-semibold text-gray-800">
-                  {t("dashboard.cards.certifications")}
-                </h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  {t("dashboard.charts.requestStatusOverview")}
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {certificationStatusCards.map(({ status, value, label }) => (
-                <div key={status} className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                  <p className="truncate text-xs text-gray-500" title={label}>{label}</p>
-                  <p className="mt-1 text-xl font-bold text-gray-800">{value.toLocaleString()}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div> */}
+        <section className="mb-6">
+          <h2 className="mb-2 text-sm font-semibold text-violet-700">
+            {t("dashboard.cards.totalCompanies")}
+          </h2>
+          <dl className={metricGrid}>
+            {companyStatsCards.map((stat) => (
+              <DashboardMetric
+                key={stat.title}
+                label={stat.title}
+                value={stat.value}
+                icon={Building2}
+                tone="company"
+              />
+            ))}
+          </dl>
+        </section>
 
         {/* Charts Row */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">

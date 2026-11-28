@@ -8,7 +8,7 @@ import { Calendar } from "primereact/calendar";
 import { Button } from "primereact/button";
 import { Divider } from "primereact/divider";
 import FileUploadField from "../../common/FileUploadField";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Toast } from "primereact/toast";
 import DynamicBreadcrumb from "../../common/DynamicBreadcrumb";
 import { useAppToast } from "../../../hooks/useToast";
@@ -21,6 +21,11 @@ import { useTranslation } from "react-i18next";
 
 export const CompanyCreate: React.FC = () => {
     const navigate = useNavigate();
+    const { state } = useLocation();
+    const sourcePath = state?.activeSidebarPath;
+    const returnPath = typeof sourcePath === "string" && sourcePath.startsWith("/company/")
+        ? sourcePath
+        : "/company";
     const { toast, showToast } = useAppToast();
     const { t } = useTranslation();
     const [companyLogoFile, setCompanyLogoFile] = useState<File | null>(null);
@@ -116,8 +121,7 @@ export const CompanyCreate: React.FC = () => {
             );
 
             if (response) {
-                showToast("success", t("common.success"), t("company.createSuccess"));
-                setTimeout(() => navigate("/companies"), 1500);
+                navigate(returnPath, { replace: true });
             }
         } catch (error) {
             console.error(error);
@@ -140,8 +144,8 @@ export const CompanyCreate: React.FC = () => {
         <>
             <DynamicBreadcrumb
                 items={[
-                    { label: t("company.list"), url: "/companies" },
-                    { label: t("company.create"), url: "/companies/new" },
+                    { label: t(state?.companyListTitle ?? "company.list"), url: returnPath },
+                    { label: t("company.create"), url: "/company/create" },
                 ]}
                 size="pl-5 pr-5 max-w-8xl mx-auto mt-1"
             />
@@ -674,7 +678,7 @@ export const CompanyCreate: React.FC = () => {
                         <div className="flex items-center justify-end gap-3 pt-2">
                             <button
                                 type="button"
-                                onClick={() => navigate("/company")}
+                                onClick={() => navigate(returnPath, { replace: true })}
 
                                 disabled={isSubmitting}
                                 className="px-4 py-2 text-sm font-medium text-gray-700 border rounded-lg hover:bg-gray-50 flex items-center gap-2"

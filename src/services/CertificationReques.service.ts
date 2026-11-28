@@ -72,6 +72,15 @@ export const CertificationRequestService = {
     return httpClient.post(`${BASE_URL}`, data);
   },
 
+  validateCreation(data: {
+    jawazNumber?: string;
+    requestType: string;
+    certificationType: string;
+    certificationScope: string;
+  }) {
+    return httpClient.post(`${BASE_URL}/validate-creation`, data);
+  },
+
   // ✅ Update
   update(id: number, data: any) {
     return httpClient.put(`${BASE_URL}/${id}`, data);
