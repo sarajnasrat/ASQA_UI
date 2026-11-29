@@ -1927,6 +1927,7 @@
       "assignmentAt": "Assigned At",
       "confirmStartProgress": "Are you sure you want to mark this assignment as in progress?",
       "confirmStartApproval": "Do you want to start the approval process for this request?",
+      "confirmStartInspection": "Do you want to start the inspection process for this request?",
       "confirmComplete": "Are you sure you want to mark this assignment as completed?",
       "notMentioned": "Not Mentioned",
       "payments": "Payments",
@@ -4237,9 +4238,68 @@
       }
     }
   },
+  "payments": {
+    "currencyAfghani": "AFN",
+    "statistics": "Payment Statistics",
+    "statisticsLoaded": "Payment statistics loaded.",
+    "downloadStatistics": "Download Excel",
+    "exportFailed": "Could not download payment statistics. Please try again.",
+    "exportFilename": "Payment Statistics",
+    "totalRecords": "Payment Records",
+    "amountPaid": "Amount Paid",
+    "pendingAmount": "Pending Amount",
+    "cancelledAmount": "Cancelled Amount",
+    "matchingFilters": "Matching the applied filters",
+    "statusRecordCount": "{{status}} records · {{formattedCount}}",
+    "missingAmountNote": "{{formattedCount}} payment records have no amount and are excluded from the amounts shown.",
+    "noAmount": "Records Without Amounts",
+    "statisticsFailed": "Payment statistics could not be loaded. Use Refresh to try again.",
+    "reference": "Payment or request reference",
+    "applyFilters": "Apply Filters",
+    "resetFilters": "Clear Filters",
+    "allReferences": "All references",
+    "title": "Payments",
+    "description": "View certification, contract, and inspection payments recorded in the system.",
+    "transactionId": "Transaction ID",
+    "purpose": "Payment Purpose",
+    "status": "Payment Status",
+    "amount": "Amount",
+    "date": "Payment Date",
+    "viewMore": "View More",
+    "search": "Search",
+    "searchHint": "Transaction ID or request tracking number",
+    "allPurposes": "All purposes",
+    "allStatuses": "All statuses",
+    "empty": "No payments match these filters.",
+    "listFailed": "Payments could not be loaded.",
+    "pageReport": "Showing {first} to {last} of {totalRecords} payments",
+    "details": "Payment Details",
+    "requestId": "Request ID",
+    "requestStatus": "Request Status",
+    "attachments": "Payment Attachments",
+    "noAttachments": "No attachments were recorded for this payment.",
+    "openAttachment": "Open attachment",
+    "detailFailed": "Payment details could not be loaded.",
+    "detailLoaded": "Payment details loaded.",
+    "notFound": "Payment record not found.",
+    "listLoaded": "Payments loaded.",
+    "purposes": {
+      "CERTIFICATION": "Certification",
+      "CONTRACT": "Contract",
+      "INSPECTION": "Inspection"
+    },
+    "statuses": {
+      "PENDING": "Pending",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    }
+  },
   "paymentPrice": {
+    "documentType": "Document Type",
+    "selectDocumentTypes": "Select one or more document types",
+    "batchCreated": "Payment prices saved for the selected document types.",
     "title": "Payment Prices",
-    "description": "Manage payment prices used for certification requests.",
+    "description": "Set a certification payment price for each combination of scope, certification type, and request type.",
     "create": "Add Payment Price",
     "createTitle": "Create Payment Price",
     "editTitle": "Edit Payment Price",
@@ -4250,8 +4310,27 @@
     "deleteSuccess": "Payment price deleted successfully.",
     "createSuccess": "Payment price created successfully.",
     "updateSuccess": "Payment price updated successfully.",
-    "validation": { "priceRequired": "Please enter a price greater than zero." },
-    "columns": { "id": "ID", "price": "Price", "status": "Status" }
+    "validation": {
+      "priceRequired": "Please enter a price greater than zero.",
+      "scopeRequired": "Select a certification scope.",
+      "certificationTypeRequired": "Select at least one document type.",
+      "unsupportedDocumentType": "Select a supported document type.",
+      "requestTypeRequired": "Select a request type.",
+      "pricePrecision": "Enter a price with up to 17 digits before the decimal point and up to 2 after it."
+    },
+    "columns": {
+      "id": "ID",
+      "price": "Price",
+      "status": "Status"
+    },
+    "selectOption": "Select an option",
+    "unconfigured": "Unconfigured",
+    "activeFetched": "Active payment price retrieved.",
+    "errors": {
+      "matchRequired": "No active payment price is configured for this certification scope, certification type, and request type. Add and activate the matching price in Payment Prices to continue.",
+      "amountMismatch": "The payment amount must match the certification fee set for this request.",
+      "useStatusTransition": "Use the request status action to require a certification payment."
+    }
   },
   "status": {
     "updated": "Request status updated successfully."

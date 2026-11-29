@@ -69,6 +69,7 @@ import { ApprovalAssignmentList } from "../feature/commiteeassignment/ApprovalAs
 import AuditLogList from "../feature/auditlog/AuditLogList.tsx";
 import UserProfilePage from "../feature/user/profile/UserProfilePage";
 import PaymentPriceList from "../feature/paymentprice/PaymentPriceList";
+import PaymentList from "../feature/payment/PaymentList";
 import UserSettingsPage from "../feature/user/profile/UserSettingsPage";
 import BackupPage from "../feature/backup/BackupPage";
 import CertificationRequestTracking from "../feature/certification-request/CertificationRequestTracking.tsx";
@@ -461,6 +462,7 @@ export const MainLayout = () => {
               <Route path="company/view/:id" element={<CompanyDetails />} />
               <Route path="company/edit/:id" element={<ProtectedRoute permission="UPDATE_COMPANY"><CompanyUpdate /></ProtectedRoute>} />
               <Route path="about-us" element={<AboutUsList />} />
+              <Route path="payments" element={<ProtectedRoute permission="VIEW_PAYMENT"><PaymentList /></ProtectedRoute>} />
               <Route path="payment-prices" element={<PaymentPriceList />} />
               <Route
                 path="about-us/view/:id"

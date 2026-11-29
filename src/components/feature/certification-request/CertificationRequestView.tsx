@@ -22,7 +22,6 @@ import { useTranslation } from "react-i18next";
 import CertificationRequestService from "../../../services/CertificationReques.service";
 import AttachmentService from "../../../services/attachment.service";
 import CommiteeService from "../../../services/comitee.service";
-import PaymentPriceService from "../../../services/paymentPrice.service";
 import FileUploadField from "../../common/FileUploadField";
 import { SmartDatePicker } from "../../common/datepicker/SmartDatePicker";
 import { IslamicDateFormatter } from "../../common/datepicker/IslamicDateFormatter";
@@ -195,10 +194,8 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
   const [uploadedBill, setUploadedBill] = useState<File | null>(null);
   const [transactionId, setTransactionId] = useState<string>("");
   const [paymentDate, setPaymentDate] = useState<string>("");
-  const [paymentAmount, setPaymentAmount] = useState<string>("");
   const [uploadingPayment, setUploadingPayment] = useState(false);
   const [requestPrinted, setRequestPrinted] = useState(false);
-  const [activePaymentPrice, setActivePaymentPrice] = useState<number | null>(null);
   const [paymentDetails, setPaymentDetails] = useState<any | null>(null);
   const pdfExportRef = useRef<CompanyPdfExportHandle>(null);
 
@@ -226,28 +223,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
       loadRequestDetail();
     }
   }, [id]);
-
-  useEffect(() => {
-    const loadActivePaymentPrice = async () => {
-      try {
-        const response = await PaymentPriceService.getActive();
-        const activeResponse = response?.data?.data || response?.data;
-        const active = Array.isArray(activeResponse)
-          ? activeResponse.find((item: any) => item?.active ?? item?.isActive)
-          : activeResponse;
-        setActivePaymentPrice(active?.price != null ? Number(active.price) : null);
-      } catch {
-        setActivePaymentPrice(null);
-      }
-    };
-    void loadActivePaymentPrice();
-  }, []);
-
-  useEffect(() => {
-    if (paymentDialogVisible && activePaymentPrice !== null) {
-      setPaymentAmount(String(activePaymentPrice));
-    }
-  }, [paymentDialogVisible, activePaymentPrice]);
 
   useEffect(() => {
     const loadCommittees = async () => {
@@ -376,6 +351,11 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
       return;
     }
 
+    if (request.certificationPaymentAmount == null) {
+      showToast("error", t("common.error"), t("paymentPrice.errors.matchRequired"));
+      return;
+    }
+
     const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
@@ -392,9 +372,9 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
         ? request.company.logoUrl
         : `${API_BASE_URL}${request.company.logoUrl}`)
       : `${window.location.origin}/MOLSA-LOGO.png`;
-    const billAmount = activePaymentPrice !== null
-      ? activePaymentPrice.toLocaleString(undefined, { maximumFractionDigits: 2 })
-      : String((request as any).paymentAmount || "0");
+    const billAmount = Number(request.certificationPaymentAmount).toLocaleString(
+      i18n.language, { maximumFractionDigits: 2 },
+    );
 
     const billContent = `
       <!DOCTYPE html>
@@ -895,13 +875,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
         ? (request as any).paymentDate.split("T")[0]
         : new Date().toISOString().slice(0, 10),
     );
-    setPaymentAmount(
-      activePaymentPrice !== null
-        ? String(activePaymentPrice)
-        : (request as any).paymentAmount
-          ? String((request as any).paymentAmount)
-          : "",
-    );
     setPaymentDialogVisible(true);
   };
 
@@ -910,12 +883,15 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
     setUploadedBill(null);
     setTransactionId("");
     setPaymentDate("");
-    setPaymentAmount("");
     setUploadingPayment(false);
   };
 
   const handlePaymentConfirmation = async () => {
     if (!request) return;
+    if (request.certificationPaymentAmount == null) {
+      showToast("error", t("common.error"), t("paymentPrice.errors.matchRequired"));
+      return;
+    }
     if (!uploadedBill) {
       showToast("warn", t("common.warning"), "Please upload the scanned bill.");
       return;
@@ -933,7 +909,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
       "paymentDate",
       paymentDate ? `${paymentDate}T00:00:00` : new Date().toISOString(),
     );
-    formData.append("paymentAmount", paymentAmount || "");
+    formData.append("paymentAmount", String(request.certificationPaymentAmount));
 
     const handlePaymentError = (message: string) => {
       showToast("error", t("common.error"), message);
@@ -2096,7 +2072,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
                       </label>
                       <input
                         type="number"
-                        value={paymentAmount}
+                        value={request.certificationPaymentAmount ?? ""}
                         readOnly
                         placeholder={
                           t("certificationRequest.paymentAmount") ||

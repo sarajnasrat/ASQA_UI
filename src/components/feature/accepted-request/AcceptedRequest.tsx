@@ -177,6 +177,11 @@ export const AcceptedRequest = () => {
     }
   };
 const printBill = async (request: any) => {
+    if (request.requestStatus === "PAYMENT_PENDING" && request.certificationPaymentAmount == null) {
+      showError(t("common.error"), t("paymentPrice.errors.matchRequired"));
+      return;
+    }
+
     if (request.requestStatus !== "PAYMENT_PENDING") {
       toast.current?.show({
         severity: "warn",
@@ -551,9 +556,9 @@ const printBill = async (request: any) => {
         <tr>
           <td>1</td>
           <td>${t(`certificationRequest.certificationTypeOptions.${request.certificationType}`) || "Certification Fee"}</td>
-          <td>${request.paymentAmount || "To be determined"}</td>
+          <td>${request.certificationPaymentAmount ?? request.paymentAmount ?? t("paymentPrice.errors.matchRequired")}</td>
           <td>1</td>
-          <td>${request.paymentAmount || "To be determined"}</td>
+          <td>${request.certificationPaymentAmount ?? request.paymentAmount ?? t("paymentPrice.errors.matchRequired")}</td>
         </tr>
       </tbody>
     </table>
@@ -570,7 +575,7 @@ const printBill = async (request: any) => {
     <!-- Total Amount Due -->
     <div class="total-amount">
       <h3>Total Amount Due:</h3>
-      <p>${request.paymentAmount || "Contact Support"}</p>
+      <p>${request.certificationPaymentAmount ?? request.paymentAmount ?? t("paymentPrice.errors.matchRequired")}</p>
     </div>
 
     <!-- Footer -->
@@ -992,7 +997,7 @@ const printBill = async (request: any) => {
     setUploadedBill(null);
     setTransactionId("");
     setPaymentDate("");
-    setPaymentAmount(request.paymentAmount || "");
+    setPaymentAmount(String(request.certificationPaymentAmount ?? request.paymentAmount ?? ""));
     setPaymentDialogVisible(true);
   };
 
@@ -1005,6 +1010,10 @@ const printBill = async (request: any) => {
 
   const handlePaymentConfirmation = async () => {
     if (!selectedRequest) return;
+    if (selectedRequest.requestStatus === "PAYMENT_PENDING" && selectedRequest.certificationPaymentAmount == null) {
+      showError(t("common.error"), t("paymentPrice.errors.matchRequired"));
+      return;
+    }
 
     if (!uploadedBill) {
       toast.current?.show({
@@ -1540,6 +1549,7 @@ const printBill = async (request: any) => {
                     <InputText
                       type="number"
                       value={paymentAmount}
+                      readOnly={selectedRequest.requestStatus === "PAYMENT_PENDING" || selectedRequest.certificationPaymentAmount != null}
                       onChange={(e) => setPaymentAmount(e.target.value)}
                       placeholder={t("certificationRequest.payment.enterPaidAmount")}
                       className="w-full"

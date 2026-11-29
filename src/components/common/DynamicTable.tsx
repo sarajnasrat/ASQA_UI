@@ -24,6 +24,8 @@ interface DynamicTableProps {
   totalRecords: number;
   onPage: (event: any) => void;
   globalFilter?: string;
+  emptyMessage?: string;
+  currentPageReportTemplate?: string;
   rowsPerPageOptions?: number[];
 }
 
@@ -38,11 +40,13 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
   totalRecords,
   onPage,
   globalFilter,
+  emptyMessage = "No data found",
+  currentPageReportTemplate = "Showing {first} to {last} of {totalRecords} records",
   rowsPerPageOptions = [5, 10, 25, 50],
 }) => {
   return (
     <div className="pl-5 pr-5 md:pb-6 max-w-8xl mx-auto">
-      <Card className="dynamic-table-card border-0 rounded-2xl overflow-hidden bg-white shadow-lg">
+      <Card className="dynamic-table-card">
         <DataTable
           value={value}
           lazy
@@ -54,17 +58,17 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
           loading={loading}
           loadingIcon="pi pi-spin pi-spinner text-blue-500"
           responsiveLayout="scroll"
-          emptyMessage="No data found"
+          emptyMessage={emptyMessage}
           selectionMode="single"
           stripedRows
-          className=""
+          className="dynamic-table"
           scrollable
           scrollHeight="700px"
           showGridlines={false}
           header={header}
           paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
           rowsPerPageOptions={rowsPerPageOptions}
-          currentPageReportTemplate="Showing {first} to {last} of {totalRecords} records"
+          currentPageReportTemplate={currentPageReportTemplate}
           globalFilter={globalFilter}
           dataKey="id"
           size="small"

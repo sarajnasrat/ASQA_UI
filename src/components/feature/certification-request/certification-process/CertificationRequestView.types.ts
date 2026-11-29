@@ -102,6 +102,7 @@ export interface CertificationRequest {
   isPrint?: boolean;
   isScanned?: boolean;
   paymentAmount?: number | string;
+  certificationPaymentAmount?: number | string | null;
   transactionId?: string;
   paymentDate?: string;
   paymentReceiptUrl?: string;

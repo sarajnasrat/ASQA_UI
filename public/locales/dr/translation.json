@@ -1406,9 +1406,9 @@
       "DOMESTIC_QUALITY_CERTIFICATION": "تائید نامه کیفی سیستم مدیریتی یا خدمات، محصول ",
       "INTERNATIONAL_QUALITY_CERTIFICATION": "تائید نامه کیفی سیستم مدیریتی یا خدمات، محصول",
       "STANDARD_MARK_CERTIFICATION": "اخذ علامت معیار",
-      "MANAGEMENT_SYSTEM_QUALITY": "تائید نامه کیفی سیستم مدیریتی",
+      "MANAGEMENT_SYSTEM_QUALITY": "تائید نامه کیفی مدیریتی",
       "SERVICE_QUALITY": "تائید نامه کیفی خدمات",
-      "PRODUCT_QUALITY": "تائید نامه کیفی محصول"
+      "PRODUCT_QUALITY": "تائید نامه کیفی خدمات محصول"
     },
     "fileSize": {
       "zero": "0 بایت",
@@ -2000,6 +2000,7 @@
       "assignmentAt": "تاریخ راجع  ",
       "confirmStartProgress": "آیامی خواهید پروسه تفتیش درخواست را آعاز نمائید؟",
       "confirmStartApproval": "آیا می‌خواهید روند تأیید این درخواست را آغاز کنید؟",
+      "confirmStartInspection": "آیا می‌خواهید روند بازرسی این درخواست را آغاز کنید؟",
       "confirmComplete": "آیا مطمئن هستید که می‌خواهید این تخصیص را تکمیل‌شده علامت‌گذاری کنید؟",
       "notMentioned": "ذکر نشده",
       "payments": "پرداخت‌ها",
@@ -4195,9 +4196,68 @@
       }
     }
   },
+  "payments": {
+    "currencyAfghani": "افغانی",
+    "statistics": "آمار پرداخت‌ها",
+    "statisticsLoaded": "آمار پرداخت‌ها بارگیری شد.",
+    "downloadStatistics": "دانلود اکسل",
+    "exportFailed": "دانلود آمار پرداخت‌ها ممکن نشد. دوباره تلاش کنید.",
+    "exportFilename": "آمار پرداخت‌ها",
+    "totalRecords": "تعداد پرداخت‌ها",
+    "amountPaid": "مبلغ پرداخت‌شده",
+    "pendingAmount": "مبلغ در انتظار پرداخت",
+    "cancelledAmount": "مبلغ لغوشده",
+    "matchingFilters": "مطابق فیلترهای اعمال‌شده",
+    "statusRecordCount": "{{status}} · {{formattedCount}} مورد",
+    "missingAmountNote": "مبلغ {{formattedCount}} پرداخت ثبت نشده و در مبالغ نمایش‌داده‌شده شامل نیست.",
+    "noAmount": "پرداخت‌های بدون مبلغ",
+    "statisticsFailed": "آمار پرداخت‌ها بارگیری نشد. برای تلاش دوباره، تازه‌سازی کنید.",
+    "reference": "شماره مرجع پرداخت یا درخواست",
+    "applyFilters": "اعمال فیلترها",
+    "resetFilters": "پاک کردن فیلترها",
+    "allReferences": "همه مراجع",
+    "title": "پرداخت‌ها",
+    "description": "پرداخت‌های تصدیق‌نامه، قرارداد و تفتیش ثبت‌شده در سیستم را مشاهده کنید.",
+    "transactionId": "شماره تراکنش",
+    "purpose": "هدف پرداخت",
+    "status": "وضعیت پرداخت",
+    "amount": "مبلغ",
+    "date": "تاریخ پرداخت",
+    "viewMore": "مشاهده جزئیات",
+    "search": "جستجو",
+    "searchHint": "شماره تراکنش یا شماره پیگیری درخواست",
+    "allPurposes": "همه اهداف",
+    "allStatuses": "همه وضعیت‌ها",
+    "empty": "پرداختی مطابق این فیلترها یافت نشد.",
+    "listFailed": "پرداخت‌ها بارگیری نشدند.",
+    "pageReport": "نمایش {first} تا {last} از {totalRecords} پرداخت",
+    "details": "جزئیات پرداخت",
+    "requestId": "شناسه درخواست",
+    "requestStatus": "وضعیت درخواست",
+    "attachments": "ضمیمه‌های پرداخت",
+    "noAttachments": "برای این پرداخت ضمیمه‌ای ثبت نشده است.",
+    "openAttachment": "باز کردن ضمیمه",
+    "detailFailed": "جزئیات پرداخت بارگیری نشد.",
+    "detailLoaded": "جزئیات پرداخت بارگیری شد.",
+    "notFound": "رکورد پرداخت یافت نشد.",
+    "listLoaded": "پرداخت‌ها بارگیری شدند.",
+    "purposes": {
+      "CERTIFICATION": "تصدیق‌نامه",
+      "CONTRACT": "قرارداد",
+      "INSPECTION": "تفتیش"
+    },
+    "statuses": {
+      "PENDING": "در انتظار",
+      "COMPLETED": "تکمیل‌شده",
+      "CANCELLED": "لغوشده"
+    }
+  },
   "paymentPrice": {
+    "documentType": "نوع سند",
+    "selectDocumentTypes": "یک یا چند نوع سند را انتخاب کنید",
+    "batchCreated": "مبالغ پرداخت برای انواع سند انتخاب‌شده ثبت شد.",
     "title": "قیمت‌های پرداخت",
-    "description": "قیمت‌های پرداخت مورد استفاده برای درخواست‌های تصدیق را مدیریت کنید.",
+    "description": "برای هر ترکیب محدوده، نوع تصدیق‌نامه و نوع درخواست، مبلغ پرداخت تصدیق‌نامه را تعیین کنید.",
     "create": "افزودن قیمت پرداخت",
     "createTitle": "ایجاد قیمت پرداخت",
     "editTitle": "ویرایش قیمت پرداخت",
@@ -4208,8 +4268,27 @@
     "deleteSuccess": "قیمت پرداخت با موفقیت حذف شد.",
     "createSuccess": "قیمت پرداخت با موفقیت ایجاد شد.",
     "updateSuccess": "قیمت پرداخت با موفقیت به‌روزرسانی شد.",
-    "validation": { "priceRequired": "لطفاً قیمتی بیشتر از صفر وارد کنید." },
-    "columns": { "id": "شناسه", "price": "قیمت", "status": "وضعیت" }
+    "validation": {
+      "priceRequired": "لطفاً قیمتی بیشتر از صفر وارد کنید.",
+      "scopeRequired": "محدودهٔ تصدیق‌نامه را انتخاب کنید.",
+      "certificationTypeRequired": "حداقل یک نوع سند را انتخاب کنید.",
+      "unsupportedDocumentType": "یکی از انواع سند مجاز را انتخاب کنید.",
+      "requestTypeRequired": "نوع درخواست را انتخاب کنید.",
+      "pricePrecision": "مبلغ را با حداکثر ۱۷ رقم پیش از ممیز و ۲ رقم پس از آن وارد کنید."
+    },
+    "columns": {
+      "id": "شناسه",
+      "price": "قیمت",
+      "status": "وضعیت"
+    },
+    "selectOption": "یک گزینه را انتخاب کنید",
+    "unconfigured": "تعیین نشده",
+    "activeFetched": "مبلغ پرداخت فعال دریافت شد.",
+    "errors": {
+      "matchRequired": "برای این محدودهٔ تصدیق‌نامه، نوع تصدیق‌نامه و نوع درخواست، مبلغ پرداخت فعالی ثبت نشده است. برای ادامه، مبلغ مربوط را در بخش مبالغ پرداخت ثبت و فعال کنید.",
+      "amountMismatch": "مبلغ پرداخت باید با هزینهٔ تصدیق‌نامهٔ تعیین‌شده برای این درخواست برابر باشد.",
+      "useStatusTransition": "برای الزامی کردن پرداخت تصدیق‌نامه، از گزینهٔ تغییر وضعیت درخواست استفاده کنید."
+    }
   },
   "status": {
     "updated": "وضعیت درخواست با موفقیت به‌روزرسانی شد."

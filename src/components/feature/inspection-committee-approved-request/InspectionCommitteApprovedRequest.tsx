@@ -168,7 +168,7 @@ export const InspectionCommitteApprovedRequest = ({
     setUploadedBill(null);
     setTransactionId("");
     setPaymentDate("");
-    setPaymentAmount(request.paymentAmount || "");
+    setPaymentAmount(String(request.certificationPaymentAmount ?? request.paymentAmount ?? ""));
     setPaymentDialogVisible(true);
   };
 
@@ -181,6 +181,10 @@ export const InspectionCommitteApprovedRequest = ({
 
   const handlePaymentConfirmation = async () => {
     if (!selectedRequest) return;
+    if (selectedRequest.requestStatus === "PAYMENT_PENDING" && selectedRequest.certificationPaymentAmount == null) {
+      showError(t("common.error"), t("paymentPrice.errors.matchRequired"));
+      return;
+    }
 
     if (!uploadedBill) {
       toast.current?.show({
@@ -718,6 +722,7 @@ export const InspectionCommitteApprovedRequest = ({
                     <InputText
                       type="number"
                       value={paymentAmount}
+                      readOnly={selectedRequest.requestStatus === "PAYMENT_PENDING" || selectedRequest.certificationPaymentAmount != null}
                       onChange={(e) => setPaymentAmount(e.target.value)}
                       placeholder={t("certificationRequest.payment.enterPaidAmount")}
                       className="w-full"

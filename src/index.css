@@ -329,88 +329,154 @@ html[dir="rtl"] .p-dropdown-clear-icon {
   animation-delay: 0.28s;
 }
 
+.dynamic-table-card.p-card {
+  border: 1px solid var(--border, #dbe2ea);
+  border-radius: 0.75rem;
+  background: var(--surface, #fff);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 6%);
+  overflow: hidden;
+}
+
 .dynamic-table-card .p-card-body,
 .dynamic-table-card .p-card-content {
   padding: 0;
 }
 
-.dynamic-table {
-  border: 1px solid #e2e8f0;
-  border-radius: 1rem;
-  overflow: hidden;
+.dynamic-table.p-datatable {
+  --grid-line: var(--border-subtle, #e2e8f0);
+  --grid-header: var(--surface-secondary, #f4f7fa);
+  --grid-text: var(--foreground, #1e293b);
+  color: var(--grid-text);
 }
 
-.dynamic-table .p-datatable-header {
-  background: linear-gradient(180deg, #f8fbff 0%, #f1f5f9 100%);
-  border-bottom: 1px solid #dbe4f0;
-  padding: 1rem 1.25rem 0.75rem;
+.dynamic-table.p-datatable .p-datatable-header {
+  background: var(--surface, #fff);
+  color: var(--grid-text);
+  border: 0;
+  border-block-end: 1px solid var(--grid-line);
+  padding: 0.75rem;
 }
 
-.dynamic-table .p-datatable-thead > tr > th {
-  background: #f8fafc;
-  color: #334155;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  padding: 0.95rem 1rem;
-  border-width: 0 0 1px 0;
-  border-color: #e2e8f0;
-}
-
-.dynamic-table .p-sortable-column:not(.p-highlight):hover {
-  background: #f1f5f9;
-  color: #0f172a;
-}
-
-.dynamic-table .p-datatable-tbody > tr > td {
-  padding: 0.95rem 1rem;
-  border-width: 0 0 1px 0;
-  border-color: #edf2f7;
-  color: #334155;
+.dynamic-table.p-datatable .p-datatable-thead > tr > th,
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td {
+  color: var(--grid-text);
+  border: 0;
+  border-inline-end: 1px solid var(--grid-line);
+  border-block-end: 1px solid var(--grid-line);
+  text-align: start;
   vertical-align: middle;
 }
 
-.dynamic-table .p-datatable-tbody > tr:nth-child(even) {
-  background: #f8fbff;
+.dynamic-table.p-datatable .p-datatable-thead > tr > th:last-child,
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td:last-child {
+  border-inline-end-width: 0;
 }
 
-.dynamic-table .p-datatable-tbody > tr:hover {
-  background: #eef6ff !important;
+.dynamic-table.p-datatable .p-datatable-thead > tr > th {
+  background: var(--grid-header);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
-.dynamic-table .p-datatable-tbody > tr.p-highlight {
-  background: #dbeafe !important;
-  color: #1e3a8a;
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td {
+  padding: 0.1875rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
 }
 
-.dynamic-table .p-paginator {
-  border-width: 1px 0 0 0;
-  border-color: #e2e8f0;
-  background: #fff;
-  padding: 0.85rem 1rem;
+.dynamic-table.p-datatable .p-datatable-tbody > tr:not(.p-datatable-emptymessage) > td .p-button {
+  min-block-size: 1.5rem;
+  padding: 0.125rem 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
 }
 
-.dynamic-table .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #fff;
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td .p-button-icon-only {
+  inline-size: 1.75rem;
+  padding-inline: 0;
 }
 
-.dynamic-table .p-paginator .p-dropdown,
-.dynamic-table .p-paginator .p-paginator-current,
-.dynamic-table .p-paginator .p-paginator-first,
-.dynamic-table .p-paginator .p-paginator-prev,
-.dynamic-table .p-paginator .p-paginator-next,
-.dynamic-table .p-paginator .p-paginator-last,
-.dynamic-table .p-paginator .p-paginator-page {
-  color: #475569;
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td .p-tag {
+  padding-block: 0.125rem;
+  line-height: 1.2;
 }
 
-.dynamic-table .p-datatable-emptymessage > td {
-  padding: 2rem 1rem;
-  color: #64748b;
+.dynamic-table.p-datatable .p-datatable-tbody > tr > td img {
+  max-block-size: 1.75rem;
+  inline-size: auto;
+}
+
+@media (pointer: coarse) {
+  .dynamic-table.p-datatable .p-datatable-tbody > tr:not(.p-datatable-emptymessage) > td .p-button {
+    min-block-size: 1.875rem;
+  }
+}
+
+.dynamic-table.p-datatable .p-datatable-tbody > tr:last-child > td {
+  border-block-end-width: 0;
+}
+
+.dynamic-table.p-datatable .p-datatable-tbody > tr:nth-child(even):not(.p-highlight) {
+  background: color-mix(in srgb, var(--grid-header) 45%, var(--surface, #fff));
+}
+
+.dynamic-table.p-datatable .p-datatable-tbody > tr:not(.p-highlight):is(:hover, :focus-within),
+.dynamic-table.p-datatable .p-datatable-thead .p-sortable-column:not(.p-highlight):hover {
+  background: var(--primary-subtle, #edf5ff);
+}
+
+.dynamic-table.p-datatable .p-datatable-tbody > tr.p-highlight {
+  background: var(--primary-subtle, #dbeafe);
+}
+
+.dynamic-table.p-datatable .p-datatable-thead .p-sortable-column:focus-visible {
+  outline: 2px solid var(--primary, #2563eb);
+  outline-offset: -2px;
+}
+
+.dynamic-table.p-datatable .p-paginator {
+  gap: 0.25rem;
+  background: var(--surface, #fff);
+  color: var(--grid-text);
+  border: 0;
+  border-block-start: 1px solid var(--grid-line);
+  padding: 0.5rem 0.625rem;
+}
+
+.dynamic-table.p-datatable .p-paginator-pages {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.dynamic-table.p-datatable .p-paginator :is(.p-paginator-page, .p-paginator-first, .p-paginator-prev, .p-paginator-next, .p-paginator-last) {
+  min-inline-size: 2rem;
+  block-size: 2rem;
+  margin: 0;
+  border-radius: 0.375rem;
+}
+
+.dynamic-table.p-datatable .p-datatable-tbody > .p-datatable-emptymessage > td {
+  padding: 1.5rem 0.75rem;
+  color: var(--muted-foreground, #64748b);
   text-align: center;
 }
+
+@media (max-width: 640px) {
+  .dynamic-table.p-datatable .p-datatable-thead > tr > th,
+  .dynamic-table.p-datatable .p-datatable-tbody > tr > td {
+    padding-inline: 0.55rem;
+  }
+
+  .dynamic-table.p-datatable .p-paginator .p-paginator-current {
+    inline-size: 100%;
+    justify-content: center;
+  }
+}
+
 .p-dropdown-panel .p-dropdown-header .p-dropdown-filter {
   padding-right: 1.5rem;
   margin-right: 0 !important;

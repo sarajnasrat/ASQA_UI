@@ -1886,6 +1886,7 @@
       "assignmentAt": "د ټاکلو وخت",
       "confirmStartProgress": "ایا تاسو ډاډه یاست چې دا ټاکنه په روانو کې نښه کړئ؟",
       "confirmStartApproval": "ایا غواړئ د دې غوښتنې د تایید پروسه پیل کړئ؟",
+      "confirmStartInspection": "ایا غواړئ د دې غوښتنې د تفتیش پروسه پیل کړئ؟",
       "confirmComplete": "ایا تاسو ډاډه یاست چې دا ټاکنه بشپړه نښه کړئ؟",
       "notMentioned": "نه دی یاد شوی",
       "payments": "تادیات",
@@ -4188,9 +4189,68 @@
       }
     }
   },
+  "payments": {
+    "currencyAfghani": "افغانۍ",
+    "statistics": "د تادیاتو احصایه",
+    "statisticsLoaded": "د تادیاتو احصایه پورته شوه.",
+    "downloadStatistics": "اکسل ښکته کړئ",
+    "exportFailed": "د تادیاتو احصایه ښکته نه شوه. بیا هڅه وکړئ.",
+    "exportFilename": "د تادیاتو احصایه",
+    "totalRecords": "د تادیاتو شمېر",
+    "amountPaid": "تادیه شوی مبلغ",
+    "pendingAmount": "په تمه مبلغ",
+    "cancelledAmount": "لغوه شوی مبلغ",
+    "matchingFilters": "له پلي شویو فلټرونو سره سم",
+    "statusRecordCount": "{{status}} · {{formattedCount}} ثبتونه",
+    "missingAmountNote": "د {{formattedCount}} تادیاتو مبلغ نه دی ثبت شوی او په ښودل شویو مبالغو کې نه دی شامل.",
+    "noAmount": "بې‌مبلغه تادیات",
+    "statisticsFailed": "د تادیاتو احصایه پورته نه شوه. د بیا هڅې لپاره پاڼه تازه کړئ.",
+    "reference": "د تادیې یا غوښتنې مرجع",
+    "applyFilters": "فلټرونه پلي کړئ",
+    "resetFilters": "فلټرونه پاک کړئ",
+    "allReferences": "ټولې مرجع شمېرې",
+    "title": "تادیات",
+    "description": "په سیستم کې ثبت شوې د تصدیق‌لیک، قرارداد او تفتیش تادیې وګورئ.",
+    "transactionId": "د راکړې ورکړې شمېره",
+    "purpose": "د تادیې موخه",
+    "status": "د تادیې حالت",
+    "amount": "مبلغ",
+    "date": "د تادیې نېټه",
+    "viewMore": "نور جزئیات",
+    "search": "لټون",
+    "searchHint": "د راکړې ورکړې شمېره یا د غوښتنې د تعقیب شمېره",
+    "allPurposes": "ټولې موخې",
+    "allStatuses": "ټول حالتونه",
+    "empty": "له دغو فلټرونو سره سمون لرونکې تادیه ونه موندل شوه.",
+    "listFailed": "تادیې پورته نه شوې.",
+    "pageReport": "له {totalRecords} تادیو څخه {first} تر {last} پورې ښودل کېږي",
+    "details": "د تادیې جزئیات",
+    "requestId": "د غوښتنې پېژند",
+    "requestStatus": "د غوښتنې حالت",
+    "attachments": "د تادیې ضمیمې",
+    "noAttachments": "د دې تادیې لپاره هېڅ ضمیمه نه ده ثبت شوې.",
+    "openAttachment": "ضمیمه پرانیزئ",
+    "detailFailed": "د تادیې جزئیات پورته نه شول.",
+    "detailLoaded": "د تادیې جزئیات پورته شول.",
+    "notFound": "د تادیې ریکارډ ونه موندل شو.",
+    "listLoaded": "تادیې پورته شوې.",
+    "purposes": {
+      "CERTIFICATION": "تصدیق‌لیک",
+      "CONTRACT": "قرارداد",
+      "INSPECTION": "تفتیش"
+    },
+    "statuses": {
+      "PENDING": "په تمه",
+      "COMPLETED": "بشپړه شوې",
+      "CANCELLED": "لغوه شوې"
+    }
+  },
   "paymentPrice": {
+    "documentType": "د سند ډول",
+    "selectDocumentTypes": "د سند یو یا څو ډولونه وټاکئ",
+    "batchCreated": "د ټاکل شویو سندونو لپاره د تادیې بیې ثبت شوې.",
     "title": "د تادیې بیې",
-    "description": "د تصدیق غوښتنو لپاره کارېدونکې د تادیې بیې مدیریت کړئ.",
+    "description": "د تصدیق‌لیک د ساحې، د تصدیق‌لیک د ډول او د غوښتنې د ډول د هر ترکیب لپاره د تادیې بیه وټاکئ.",
     "create": "د تادیې بیه زیاتول",
     "createTitle": "د تادیې بیه جوړول",
     "editTitle": "د تادیې بیه سمول",
@@ -4201,8 +4261,27 @@
     "deleteSuccess": "د تادیې بیه په بریالیتوب حذف شوه.",
     "createSuccess": "د تادیې بیه په بریالیتوب جوړه شوه.",
     "updateSuccess": "د تادیې بیه په بریالیتوب تازه شوه.",
-    "validation": { "priceRequired": "مهرباني وکړئ له صفر څخه لوړه بیه دننه کړئ." },
-    "columns": { "id": "شناسه", "price": "بیه", "status": "حالت" }
+    "validation": {
+      "priceRequired": "مهرباني وکړئ له صفر څخه لوړه بیه دننه کړئ.",
+      "scopeRequired": "د تصدیق‌لیک ساحه وټاکئ.",
+      "certificationTypeRequired": "لږ تر لږه د سند یو ډول وټاکئ.",
+      "unsupportedDocumentType": "د سند یو منل شوی ډول وټاکئ.",
+      "requestTypeRequired": "د غوښتنې ډول وټاکئ.",
+      "pricePrecision": "بیه تر اعشاري نښې مخکې تر ۱۷ او وروسته تر ۲ عددونو پورې ولیکئ."
+    },
+    "columns": {
+      "id": "شناسه",
+      "price": "بیه",
+      "status": "حالت"
+    },
+    "selectOption": "یو انتخاب وټاکئ",
+    "unconfigured": "نه دی ټاکل شوی",
+    "activeFetched": "د تادیې فعاله بیه ترلاسه شوه.",
+    "errors": {
+      "matchRequired": "د تصدیق‌لیک د دې ساحې، د تصدیق‌لیک د دې ډول او د غوښتنې د دې ډول لپاره فعاله بیه نشته. د دوام لپاره د تادیې د بیو په برخه کې اړونده بیه ثبت او فعاله کړئ.",
+      "amountMismatch": "د تادیې اندازه باید د دې غوښتنې لپاره د تصدیق‌لیک له ټاکل شوي فیس سره برابره وي.",
+      "useStatusTransition": "د تصدیق‌لیک تادیې د لازمي کولو لپاره د غوښتنې د حالت بدلولو تڼۍ وکاروئ."
+    }
   },
   "status": {
     "updated": "د غوښتنې حالت په بریالیتوب سره تازه شو."
