@@ -56,7 +56,7 @@ export const ContactUsDetails: React.FC<Props> = ({
   }
 
   const breadcrumbItems = [
-    { label: t("contactUs.title"), url: "/contact-us" },
+    { label: t("contactUs.title"), url: "/contact-us-messages" },
     { label: t("contactUs.details"), url: `/contact-us/view/${contactUsId}` },
   ];
 
@@ -65,7 +65,7 @@ export const ContactUsDetails: React.FC<Props> = ({
       onHide();
       return;
     }
-    navigate("/contact-us");
+    navigate("/contact-us-messages");
   };
 
   return (

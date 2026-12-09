@@ -35,6 +35,7 @@ interface Props {
   onChange: (value: any) => void;
   calendarType: CalendarType;
   label?: string;
+  placeholder?: string;
   className?: string;
   widthValue?: number;
   inputClassName?: string;
@@ -46,6 +47,7 @@ export const SmartDatePicker: React.FC<Props> = ({
   onChange,
   calendarType,
   label,
+  placeholder,
   className = "",
   widthValue = 0,
   inputClassName = "",
@@ -110,6 +112,7 @@ export const SmartDatePicker: React.FC<Props> = ({
         calendar={config.calendar}
         locale={config.locale}
         format="YYYY/MM/DD"
+        placeholder={placeholder}
         className="max-w-full"
         style={{
           width: widthValue?`${widthValue}px`:"100%",

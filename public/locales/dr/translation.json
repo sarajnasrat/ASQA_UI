@@ -1,4 +1,11 @@
 {
+  "contactDirectory": {
+    "title": "فهرست تماس‌ها",
+    "description": "نام یا نام اداره را در فهرست پیدا کنید و مستقیماً تماس بگیرید یا ایمیل بفرستید.",
+    "listTitle": "اطلاعات تماس",
+    "scrollHint": "برای دیدن همه ستون‌ها، جدول را به چپ یا راست بکشید.",
+    "retry": "دوباره تلاش کنید"
+  },
   "appearance": {
     "title": "ظاهر",
     "mode": "حالت",
@@ -590,7 +597,7 @@
       "companyNameDR": "نام شرکت را به دری وارد کنید",
       "companyNamePS": "نام شرکت را به پشتو وارد کنید",
       "email": "آدرس ایمیل را وارد کنید",
-      "phoneNumber": "شماره تماس را وارد کنید",
+      "phoneNumber": "+93 70 123 4567 / 070 123 4567",
       "address": "آدرس کامل را وارد کنید",
       "logoUrl": "برای آپلود لوگو شرکت کلیک کنید",
       "bussinessLogoUrl": "برای آپلود لوگو تجاری کلیک کنید",
@@ -604,7 +611,7 @@
       "aboutCompanyEn": "اطلاعات شرکت را به انگلیسی وارد کنید",
       "aboutCompanyDr": "اطلاعات شرکت را به دری وارد کنید",
       "aboutCompanyPs": "اطلاعات شرکت را به پشتو وارد کنید",
-      "websiteUrl": "http://www.example.com https://www.example.com",
+      "websiteUrl": "https://www.example.com",
       "establishYear": "سال تاسیس را انتخاب کنید",
       "companyOwnerNameEn": "نام مالک را به انگلیسی وارد کنید",
       "companyOwnerNameDr": "نام مالک را به دری وارد کنید",
@@ -1753,7 +1760,7 @@
       "lastName": "نام خانوادگی را وارد کنید",
       "position": "مثلاً، مدیر عامل، مدیر",
       "email": "example@email.com",
-      "phoneNumber": "+937989384"
+      "phoneNumber": "+93701234567 / 0701234567"
     },
     "addresses": {
       "title": "آدرس‌ها",
@@ -1860,8 +1867,8 @@
     "placeholder": {
       "name": "نام را وارد کنید",
       "lastName": "نام خانوادگی را وارد کنید",
-      "phoneNumber": "شماره تلفن را وارد کنید",
-      "email": "ایمیل را وارد کنید",
+      "phoneNumber": "+93701234567",
+      "email": "name@example.com",
       "organization": "نام اداره را وارد کنید"
     },
     "columns": {
@@ -2225,7 +2232,7 @@
     "districtLoadFailed": "???????? ??????? ?? ?????? ???",
     "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
     "provinceLoadFailed": "???????? ?????? ?????? ???",
-    "submitting": "?? ??? ?????...",
+    "submitting": "در حال ارسال...",
     "validation": {
       "fileSize": "?????? ???? ????? ?? ?? ???? ???",
       "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",

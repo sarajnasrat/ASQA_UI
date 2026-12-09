@@ -1,4 +1,11 @@
 {
+  "contactDirectory": {
+    "title": "Contact directory",
+    "description": "Find a contact by name or organization, then call or email them directly from the list.",
+    "listTitle": "Contact list",
+    "scrollHint": "Swipe to see all columns.",
+    "retry": "Try again"
+  },
   "appearance": {
     "title": "Appearance",
     "mode": "Mode",
@@ -543,7 +550,7 @@
       "companyNameDR": "Enter company name in Dari",
       "companyNamePS": "Enter company name in Pashto",
       "email": "Enter email address",
-      "phoneNumber": "Enter phone number",
+      "phoneNumber": "+93 70 123 4567 / 070 123 4567",
       "address": "Enter full address",
       "logoUrl": "Click to upload company logo",
       "bussinessLogoUrl": "Click to upload business logo",
@@ -557,7 +564,7 @@
       "aboutCompanyEn": "Enter company information in English",
       "aboutCompanyDr": "Enter company information in Dari",
       "aboutCompanyPs": "Enter company information in Pashto",
-      "websiteUrl": "http://www.example.com https://www.example.com",
+      "websiteUrl": "https://www.example.com",
       "establishYear": "Select establishment year",
       "companyOwnerNameEn": "Enter owner name in English",
       "companyOwnerNameDr": "Enter owner name in Dari",
@@ -1774,7 +1781,7 @@
       "lastName": "Enter last name",
       "position": "e.g., Manager, Director",
       "email": "example@email.com",
-      "phoneNumber": "+937989384"
+      "phoneNumber": "+93701234567 / 0701234567"
     },
     "addresses": {
       "title": "Addresses",
@@ -2151,7 +2158,7 @@
     "districtLoadFailed": "???????? ??????? ?? ?????? ???",
     "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
     "provinceLoadFailed": "???????? ?????? ?????? ???",
-    "submitting": "?? ??? ?????...",
+    "submitting": "Submitting...",
     "validation": {
       "fileSize": "?????? ???? ????? ?? ?? ???? ???",
       "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
@@ -3215,7 +3222,7 @@
     "placeholder": {
       "name": "Enter first name",
       "lastName": "Enter last name",
-      "phoneNumber": "+93 123 456 789",
+      "phoneNumber": "+93701234567",
       "email": "name@example.com",
       "organization": "Enter organization name (optional)"
     },

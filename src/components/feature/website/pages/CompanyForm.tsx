@@ -363,6 +363,16 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
       newErrors.jawazExpiryDate = t(
         "company.validation.jawazExpiryDate.required",
       );
+    if (
+      formData.jawazIssueDate &&
+      formData.jawazExpiryDate &&
+      new Date(formData.jawazExpiryDate).getTime() <
+        new Date(formData.jawazIssueDate).getTime()
+    ) {
+      newErrors.jawazExpiryDate = t(
+        "company.validation.jawazExpiryDate.invalid",
+      );
+    }
     if (!formData.tinNumber)
       newErrors.tinNumber = t("company.validation.tinNumber.required");
     if (!formData.establishYear)
@@ -790,6 +800,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
               value={formData.phoneNumber}
               onChange={handleInputChange}
               inputMode="tel"
+              dir="ltr"
               placeholder={t("company.placeholder.phoneNumber")}
               className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 transition-shadow ${
                 errors.phoneNumber ? "border-red-500" : "border-gray-300"
@@ -824,6 +835,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
               key={`establishYear-${establishYearCalendarType}`}
               value={formData.establishYear || undefined}
               calendarType={establishYearCalendarType}
+              placeholder="YYYY/MM/DD"
               onChange={(d: any) => handleDateChange("establishYear", d)}
             />
             {errors.establishYear && (
@@ -839,6 +851,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
             <input
               type="url"
               name="websiteUrl"
+              dir="ltr"
               value={formData.websiteUrl}
               onChange={handleInputChange}
               placeholder={t("company.placeholder.websiteUrl")}
@@ -1003,6 +1016,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
               value={formData.jawazIssueDate || undefined}
               calendarType={jawazIssueCalendarType}
               onChange={(d: any) => handleDateChange("jawazIssueDate", d)}
+              placeholder="YYYY/MM/DD"
             />
             {errors.jawazIssueDate && (
               <p className="mt-1 text-sm text-red-500">
@@ -1020,8 +1034,9 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
               widthValue={250}
               key={`jawazExpiryDate-${jawazExpiryCalendarType}`}
               value={formData.jawazExpiryDate || undefined}
-              calendarType={jawazIssueCalendarType}
+              calendarType={jawazExpiryCalendarType}
               onChange={(d: any) => handleDateChange("jawazExpiryDate", d)}
+              placeholder="YYYY/MM/DD"
             />
             {errors.jawazExpiryDate && (
               <p className="mt-1 text-sm text-red-500">

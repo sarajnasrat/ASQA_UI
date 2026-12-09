@@ -503,7 +503,7 @@ export const MainLayout = () => {
                 path="organization-info/view/:id"
                 element={<OrganizationInfoDetails />}
               />
-              <Route path="contact-us" element={<ContactUsList />} />
+              <Route path="contact-us-messages" element={<ContactUsList />} />
               <Route
                 path="contact-us/view/:id"
                 element={<ContactUsDetails />}

@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import ContactDropdown from "./ContactDropdown";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -30,7 +31,6 @@ const Navbar = () => {
   
     { name: t("nav.companies"), path: "/companies" },
     { name: t("nav.blacklistedCompanies"), path: "/blacklisted-companies" },
-    { name: t("nav.contact"), path: "/contact" },
   
   ];
 
@@ -105,6 +105,7 @@ const Navbar = () => {
                   )}
                 </Link>
               ))}
+                <ContactDropdown key={location.pathname} />
               </div>
             </div>
                  {/* CTA Button - Premium styling */}
@@ -175,6 +176,8 @@ const Navbar = () => {
                 {link.name}
               </Link>
             ))}
+
+            {isOpen && <ContactDropdown mobile onNavigate={() => setIsOpen(false)} />}
 
             {/* Mobile Language Selector - Improved */}
             <div className="px-1 pt-4 pb-2">

@@ -1,4 +1,11 @@
 {
+  "contactDirectory": {
+    "title": "د اړیکو لارښود",
+    "description": "په لېست کې د نوم یا ادارې له مخې اړیکه ومومئ او مستقیم زنګ ووهئ یا برېښنالیک واستوئ.",
+    "listTitle": "د اړیکو لېست",
+    "scrollHint": "د ټولو ستنو لپاره جدول ښي یا چپ لوري ته کش کړئ.",
+    "retry": "بیا هڅه وکړئ"
+  },
   "appearance": {
     "title": "بڼه",
     "mode": "حالت",
@@ -589,7 +596,7 @@
       "companyNameDR": "د شرکت نوم په دری کې دننه کړئ",
       "companyNamePS": "د شرکت نوم په پښتو کې دننه کړئ",
       "email": "بریښنالیک آدرس دننه کړئ",
-      "phoneNumber": "د تلیفون شمېره دننه کړئ",
+      "phoneNumber": "+93 70 123 4567 / 070 123 4567",
       "address": "بشپړه پته دننه کړئ",
       "logoUrl": "د شرکت لوګو اپلوډ کولو لپاره کلیک وکړئ",
       "bussinessLogoUrl": "د سوداګریز لوګو اپلوډ کولو لپاره کلیک وکړئ",
@@ -603,7 +610,7 @@
       "aboutCompanyEn": "د شرکت معلومات په انګلیسي کې دننه کړئ",
       "aboutCompanyDr": "د شرکت معلومات په دری کې دننه کړئ",
       "aboutCompanyPs": "د شرکت معلومات په پښتو کې دننه کړئ",
-      "websiteUrl": "http://www.example.com https://www.example.com",
+      "websiteUrl": "https://www.example.com",
       "establishYear": "د تاسیس کال وټاکئ",
       "companyOwnerNameEn": "د مالک نوم په انګلیسي کې دننه کړئ",
       "companyOwnerNameDr": "د مالک نوم په دری کې دننه کړئ",
@@ -1751,7 +1758,7 @@
       "lastName": "تخلص دلته ولیکئ",
       "position": "د بیلګې په توګه، مدیر، رییس",
       "email": "example@email.com",
-      "phoneNumber": "+937989384"
+      "phoneNumber": "+93701234567 / 0701234567"
     },
     "addresses": {
       "title": "آدرسونه",
@@ -2119,7 +2126,7 @@
     "districtLoadFailed": "? ???????? ????? ????? ???",
     "fillRequiredFields": "??????? ???? ??? ???? ?????? ?? ???",
     "provinceLoadFailed": "? ???????? ????? ????? ???",
-    "submitting": "? ????? ?? ??? ??...",
+    "submitting": "د سپارلو په حال کې...",
     "validation": {
       "fileSize": "? ???? ?????? ?? ????? ????? ??",
       "fillRequiredFields": "??????? ???? ??? ???? ?????? ?? ???",
@@ -3029,8 +3036,8 @@
     "placeholder": {
       "name": "نوم ولیکئ",
       "lastName": "تخلص ولیکئ",
-      "phoneNumber": "د تلیفون شمېره ولیکئ",
-      "email": "برېښنالیک ولیکئ",
+      "phoneNumber": "+93701234567",
+      "email": "name@example.com",
       "organization": "سازمان ولیکئ"
     }
   },

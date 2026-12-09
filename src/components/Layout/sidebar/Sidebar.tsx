@@ -202,7 +202,8 @@ export const Sidebar = ({
   const normalizePath = (path?: string | null) => {
     if (!path) return "";
     if (path === "/") return "/";
-    return `/${path.replace(/^\/+/, "").replace(/\/+$/, "")}`;
+    const normalized = `/${path.replace(/^\/+/, "").replace(/\/+$/, "")}`;
+    return normalized === "/contact-us" ? "/contact-us-messages" : normalized;
   };
 
   const matchesPath = (path?: string | null) => {

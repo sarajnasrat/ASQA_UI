@@ -96,7 +96,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   if (currentPath === "/unauthorized") return <>{children}</>;
   if (currentPath === "/profile" || currentPath === "/settings") return <>{children}</>;
 
-  const routeMenu = findMatchingMenu(currentPath, routeMenus);
+  const menuPath = currentPath === "/contact-us-messages" ? "/contact-us" : currentPath;
+  const routeMenu = findMatchingMenu(menuPath, routeMenus);
   const originPath = typeof location.state?.activeSidebarPath === "string"
     ? normalizePath(location.state.activeSidebarPath)
     : typeof location.state?.originPath === "string"
@@ -117,7 +118,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   // Sidebar menus control visibility. Route access comes from the matching
   // menu definition's permission, including menus hidden from this user's sidebar.
-  const sidebarMenu = findMatchingMenu(currentPath, menus);
+  const sidebarMenu = findMatchingMenu(menuPath, menus);
   const isAuthorized = Boolean(routePermission) || Boolean(sidebarMenu);
 
   if (!isAuthorized) {

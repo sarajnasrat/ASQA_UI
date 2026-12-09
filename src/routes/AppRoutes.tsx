@@ -8,6 +8,7 @@ import AppLoader from "../components/common/AppLoader";
 const Home = lazy(() => import("../components/feature/website/pages/Home"));
 const About = lazy(() => import("../components/feature/website/pages/About").then((m) => ({ default: m.About })));
 const Contact = lazy(() => import("../components/feature/website/pages/Contact"));
+const ContactUs = lazy(() => import("../components/feature/website/pages/ContactUs"));
 const Services = lazy(() => import("../components/feature/website/pages/Services"));
 const Registration = lazy(() => import("../components/feature/website/pages/Registration"));
 const Companies = lazy(() => import("../components/feature/website/pages/Companies"));
@@ -52,6 +53,7 @@ export const AppRoutes = () => {
             element={<CertificationVerification />}
           />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/contactlist" element={<ContactUs />} />
           <Route
             path="/certification/start"
             element={<CertificationEntrySelection />}

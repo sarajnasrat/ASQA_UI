@@ -34,22 +34,22 @@ interface Props {
 }
 
 interface FormFieldProps {
+  inputId: string;
   icon: any;
   label: string;
   required?: boolean;
-  placeholder?: string;
   children: React.ReactNode;
 }
 
 const FormField: React.FC<FormFieldProps> = ({
   icon: Icon,
+  inputId,
   label,
   required,
-  placeholder,
   children,
 }) => (
   <div className="mb-4">
-    <label className="block text-sm font-semibold text-gray-700 mb-2">
+    <label htmlFor={inputId} className="block text-sm font-semibold text-gray-700 mb-2">
       <span className="flex items-center gap-2">
         <Icon className="h-4 w-4 text-blue-500" />
         {label}
@@ -57,7 +57,6 @@ const FormField: React.FC<FormFieldProps> = ({
       </span>
     </label>
     {children}
-    {placeholder && <p className="text-xs text-gray-400 mt-1">{placeholder}</p>}
   </div>
 );
 
@@ -213,7 +212,7 @@ export const ContactUsFormDialog: React.FC<Props> = ({
       visible={visible}
       onHide={onClose}
       header={dialogHeader}
-      style={{ width: "95vw", maxWidth: "800px" }}
+      style={{ width: "95vw", maxWidth: "800px", borderRadius: "1rem", overflow: "hidden" }}
       modal
       draggable={false}
       resizable={false}
@@ -229,8 +228,9 @@ export const ContactUsFormDialog: React.FC<Props> = ({
           {/* Personal Information Section */}
           <div className="mb-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FormField icon={User} label={t("contactUs.name")} required>
+              <FormField inputId="contact-message-name" icon={User} label={t("contactUs.name")} required>
                 <InputText
+                  id="contact-message-name"
                   value={form.name}
                   className="w-full"
                   placeholder={t("contactUs.placeholder.name")}
@@ -241,11 +241,13 @@ export const ContactUsFormDialog: React.FC<Props> = ({
               </FormField>
 
               <FormField
+                inputId="contact-message-last-name"
                 icon={UserRound}
                 label={t("contactUs.lastName")}
                 required
               >
                 <InputText
+                  id="contact-message-last-name"
                   value={form.lastName}
                   className="w-full"
                   placeholder={t("contactUs.placeholder.lastName")}
@@ -261,15 +263,19 @@ export const ContactUsFormDialog: React.FC<Props> = ({
           <div className="mb-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
+                inputId="contact-message-phone"
                 icon={Phone}
                 label={t("contactUs.phoneNumber")}
                 required
               >
                 <InputText
+                  id="contact-message-phone"
+                  type="tel"
+                  autoComplete="tel"
+                  dir="ltr"
                   value={form.phoneNumber}
-                  className="w-full"
-                                  placeholder={t("contactUs.placeholder.phoneNumber")}
-
+                  className="w-full text-left"
+                  placeholder={t("contactUs.placeholder.phoneNumber")}
                   onChange={(e) =>
                     setForm((prev) => ({
                       ...prev,
@@ -279,11 +285,13 @@ export const ContactUsFormDialog: React.FC<Props> = ({
                 />
               </FormField>
 
-              <FormField icon={Mail} label={t("contactUs.email")} required>
+              <FormField inputId="contact-message-email" icon={Mail} label={t("contactUs.email")} required>
                 <InputText
+                  id="contact-message-email"
                   value={form.email}
                   type="email"
-                  className="w-full"
+                  dir="ltr"
+                  className="w-full text-left"
                   placeholder={t("contactUs.placeholder.email")}
                   onChange={(e) =>
                     setForm((prev) => ({ ...prev, email: e.target.value }))
@@ -296,11 +304,12 @@ export const ContactUsFormDialog: React.FC<Props> = ({
           {/* Organization Information Section */}
           <div className="mb-3">
             <FormField
+              inputId="contact-message-organization"
               icon={Building2}
               label={t("contactUs.organization")}
-              placeholder={t("contactUs.placeholder.organization")}
             >
               <InputText
+                id="contact-message-organization"
                 value={form.organization}
                 className="w-full"
                 placeholder={t("contactUs.placeholder.organization")}
