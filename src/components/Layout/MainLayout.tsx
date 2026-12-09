@@ -40,7 +40,6 @@ import { CertificationRequestListDeadLine } from "../feature/setting-deadline/Ce
 import { CertificationRequestListStandardManagement } from "../feature/standardmanagement/CertificationRequestListStandardManagement";
 import { ProtectedRoute } from "../../routes/ProtectedRoute";
 import { UnauthorizedDialog } from "../common/UnauthorizedPage";
-import { useAuth } from "../../context/AuthContext";
 import { CertificationRequestPayment } from "../feature/certificationpayment/CertificationRequestPayment";
 import { CertificationRequestReport } from "../feature/report/CertificationRequestReport";
 import { CommiteeDetails } from "../feature/commitee/CommiteeDetails";
@@ -87,15 +86,6 @@ import {
   InternationalApprovalAssignmentList,
 } from "../feature/internationrequest/InternationalCommitteeAssignmentLists";
 
-const firstMenuPath = (menus: any[]): string | undefined => {
-  for (const menu of menus) {
-    if (typeof menu.path === "string" && menu.path.trim()) return menu.path;
-    const childPath = firstMenuPath(Array.isArray(menu.children) ? menu.children : []);
-    if (childPath) return childPath;
-  }
-  return undefined;
-};
-
 export const MainLayout = () => {
   const { mode, primaryColor } = useColorMode();
   useEffect(() => {
@@ -120,26 +110,22 @@ export const MainLayout = () => {
   }, [mode, primaryColor]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [showUnauthorized, setShowUnauthorized] = useState(false);
+  const [dismissedUnauthorizedKey, setDismissedUnauthorizedKey] = useState<string>();
 
   const location = useLocation();
   const navigate = useNavigate();
   const { i18n } = useTranslation();
-  const { menus } = useAuth();
 
   console.log("location.pathname", location.pathname);
 
-  // Watch for unauthorized route and show dialog
-  useEffect(() => {
-    if (location.pathname === "/unauthorized") {
-      setShowUnauthorized(true);
-    }
-  }, [location.pathname]);
+  const showUnauthorized =
+    location.pathname === "/unauthorized" && location.key !== dismissedUnauthorizedKey;
 
   const handleCloseUnauthorized = () => {
-    setShowUnauthorized(false);
-    const returnPath = firstMenuPath(menus) || "/login";
-    navigate(returnPath, { replace: true });
+    setDismissedUnauthorizedKey(location.key);
+    if (location.state?.from && window.history.state?.idx > 0) {
+      navigate(-1);
+    }
   };
 
   return (

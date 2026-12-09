@@ -17,7 +17,7 @@ interface BreadcrumbItemProps {
 interface DynamicBreadcrumbProps {
   items: {
     label: string;
-    url: string;
+    url?: string;
   }[];
   size?: string;
   radius?: string;
@@ -56,7 +56,9 @@ const DynamicBreadcrumb: React.FC<DynamicBreadcrumbProps> = ({
 
   const breadcrumbItems: MenuItem[] = items.map((item) => ({
     label: item.label,
-    template: () => <BreadcrumbItem label={item.label} to={item.url} />,
+    template: () => item.url
+      ? <BreadcrumbItem label={item.label} to={item.url} />
+      : <span aria-current="page">{item.label}</span>,
   }));
 
   const breadCrumClassName = size

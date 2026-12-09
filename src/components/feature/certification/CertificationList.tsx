@@ -193,9 +193,10 @@ export const CertificationList = ({
 
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-end justify-end gap-3">
-        <div className="flex flex-col items-center gap-1">
-          <label htmlFor="certification-type-filter" className="text-sm font-medium text-gray-700 text-center">
+      <div className="flex flex-col gap-3 xl:flex-row-reverse xl:flex-wrap xl:items-end xl:justify-between rtl:xl:flex-row">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-end rtl:sm:justify-start">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-80">
+          <label htmlFor="certification-type-filter" className="text-sm font-medium text-gray-700">
             {t("certification.filterTypeLabel", "Certification type")}
           </label>
           <Dropdown
@@ -208,8 +209,7 @@ export const CertificationList = ({
               setFirst(0);
             }}
             placeholder={t("certification.selectType", "Select certification type")}
-            className="w-full sm:w-96"
-            panelStyle={{ minWidth: "24rem" }}
+            className="w-full min-w-0"
             showClear
             filter
             filterPlaceholder={t("certification.searchType", "Search certification type")}
@@ -218,8 +218,8 @@ export const CertificationList = ({
           />
         </div>
 
-        <div className="flex flex-col items-center gap-1">
-          <label htmlFor="certification-scope-filter" className="text-sm font-medium text-gray-700 text-center">
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-60">
+          <label htmlFor="certification-scope-filter" className="text-sm font-medium text-gray-700">
             {t("certification.filterScopeLabel")}
           </label>
           <Dropdown
@@ -231,7 +231,7 @@ export const CertificationList = ({
             ]}
             onChange={(e) => { setFilterScope(e.value); setFirst(0); }}
             placeholder={t("certification.selectScope")}
-            className="w-full sm:w-64"
+            className="w-full min-w-0"
             showClear
           />
         </div>
@@ -245,7 +245,9 @@ export const CertificationList = ({
             onClick={clearFilters}
           />
         )}
+      </div>
 
+      <div className="flex flex-wrap items-center gap-3 rtl:justify-end">
         <Button
           icon="pi pi-sync"
           label={t("common.refresh")}
@@ -278,6 +280,7 @@ export const CertificationList = ({
             return res.data.data;
           }}
         />
+      </div>
       </div>
     </div>
   );

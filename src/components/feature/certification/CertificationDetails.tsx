@@ -655,7 +655,7 @@ export const CertificationDetails: React.FC = () => {
             {t("certification.noDetailsFound")}
           </h2>
           <button
-            onClick={() => navigate("/certifications")}
+            onClick={() => navigate(certificationListPath())}
             className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
           >
             {t("common.back")}
@@ -668,14 +668,10 @@ export const CertificationDetails: React.FC = () => {
   const breadcrumbItems = [
     {
       label: t("certification.all"),
-      url: "/certifications",
+      url: certificationListPath(),
     },
     {
-      label: details.certificateNumber,
-      url:
-        details.id != null
-          ? `/certifications/${details.id}`
-          : t("certification.certificateDetails"),
+      label: details.certificateNumber || t("certification.certificateDetails"),
     },
   ];
   return (
