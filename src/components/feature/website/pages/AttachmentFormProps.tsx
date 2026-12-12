@@ -1,3 +1,4 @@
+import { useRegistrationStorage } from "./registrationStorage";
 // components/feature/registration/AttachmentForm.tsx
 import React, { useEffect, useState } from "react";
 import { FileText, Upload, X, CheckCircle, AlertCircle } from "lucide-react";
@@ -37,6 +38,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
   const [attachment, setAttachment] = useState<any>(null);
   const [attachmentId, setAttachmentId] = useState<number | null>(null);
   const { t } = useTranslation();
+  const { localDraft } = useRegistrationStorage();
   const storageKey = `company_${companyId}_attachment_id`;
 
   const acceptedFileTypes = ["application/pdf"];
@@ -51,7 +53,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
         t,
       );
       if (!response) {
-        localStorage.removeItem(storageKey);
+        localDraft.removeItem(storageKey);
         setAttachment(null);
         setAttachmentId(null);
         return null;
@@ -68,7 +70,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
       return null;
     } catch (error) {
       console.error("Error fetching attachment:", error);
-      localStorage.removeItem(storageKey);
+      localDraft.removeItem(storageKey);
       setAttachment(null);
       setAttachmentId(null);
       return null;
@@ -78,7 +80,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
   useEffect(() => {
     if (!companyId) return;
 
-    const storedId = localStorage.getItem(storageKey);
+    const storedId = localDraft.getItem(storageKey);
 
     if (storedId) {
       const id = Number(storedId);
@@ -86,7 +88,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
       if (!isNaN(id)) {
         getAttachmentById(id);
       } else {
-        localStorage.removeItem(storageKey);
+        localDraft.removeItem(storageKey);
       }
     }
   }, [companyId]);
@@ -177,7 +179,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
       ),
     );
 
-    const storedId = localStorage.getItem(storageKey);
+    const storedId = localDraft.getItem(storageKey);
     let response;
 
     if (storedId) {
@@ -217,7 +219,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
       const createdId = response?.data?.id || response?.data?.data?.id;
 
       if (createdId) {
-        localStorage.setItem(storageKey, String(createdId));
+        localDraft.setItem(storageKey, String(createdId));
         setAttachmentId(Number(createdId));
         await getAttachmentById(Number(createdId));
       }

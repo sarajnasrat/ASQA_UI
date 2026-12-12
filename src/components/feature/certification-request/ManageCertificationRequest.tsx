@@ -9,6 +9,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import CertificationRequestService from "../../../services/CertificationReques.service";
 import { DynamicTable } from "../../common/DynamicTable";
+import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
 
 type RequestRow = {
   id: number;
@@ -93,6 +94,7 @@ const ManageCertificationRequest = () => {
               <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700"><FileSearch className="h-4 w-4" />{t("certificationRequest.manage.badge")}</div>
               <h1 className="mt-4 text-2xl md:text-3xl font-bold text-slate-900">{t("certificationRequest.manage.title")}</h1>
               <p className="mt-3 text-sm md:text-base text-slate-600">{t("certificationRequest.manage.description")}</p>
+              <Button className="mt-4" label={t("staffRegistration.register")} icon="pi pi-plus" onClick={() => navigate(STAFF_REGISTRATION_PATH)} />
             </div>
             <div className="grid w-full max-w-3xl grid-cols-1 gap-3 md:grid-cols-2">
               <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" /><InputText value={tracking} onChange={(event) => setTracking(event.target.value)} onKeyDown={(event) => event.key === "Enter" && search()} placeholder={t("certificationTracking.placeholders.tracking")} className="w-full rounded-xl border-slate-200 pl-10" /></div>

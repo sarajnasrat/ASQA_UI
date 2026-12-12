@@ -1,3 +1,4 @@
+import { useRegistrationStorage } from "./registrationStorage";
 import React, { useEffect, useState } from "react";
 import {
   Building2,
@@ -80,6 +81,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
+  const { localDraft, sessionDraft, staff } = useRegistrationStorage();
 
   const isSubmitting =
     externalIsSubmitting !== undefined
@@ -92,13 +94,13 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
     const state = location.state as { certificationType?: string } | undefined;
     const effectiveCertificationType =
       presetCertificationType || state?.certificationType;
-    const savedDraft = localStorage.getItem(STORAGE_KEY);
-    const sessionRequestId = sessionStorage.getItem("certificationRequestId");
+    const savedDraft = localDraft.getItem(STORAGE_KEY);
+    const sessionRequestId = sessionDraft.getItem("certificationRequestId");
     const sessionCertificationType =
-      sessionStorage.getItem("certificationType");
-    const sessionDomesticCategory = sessionStorage.getItem("domesticCategory");
-    const sessionMainType = sessionStorage.getItem("certificationMainType");
-    const sessionRequestType = sessionStorage.getItem("requestType");
+      sessionDraft.getItem("certificationType");
+    const sessionDomesticCategory = sessionDraft.getItem("domesticCategory");
+    const sessionMainType = sessionDraft.getItem("certificationMainType");
+    const sessionRequestType = sessionDraft.getItem("requestType");
 
     if (savedDraft) {
       const draft = JSON.parse(savedDraft);
@@ -126,7 +128,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
       const normalizedSessionMainType =
         normalizeCertificationScope(sessionMainType);
       const sessionSelectedCertificationType =
-        sessionStorage.getItem("selectedCertificationType") ||
+        sessionDraft.getItem("selectedCertificationType") ||
         sessionCertificationType ||
         "";
       const draftToSave = {
@@ -136,7 +138,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
         domesticCategory: sessionDomesticCategory || "",
         requestType: sessionRequestType || "",
         certificationMainType: normalizedSessionMainType,
-        jawazNumber: sessionStorage.getItem("renewalJawazNumber") || "",
+        jawazNumber: sessionDraft.getItem("renewalJawazNumber") || "",
       };
 
       setFormData({
@@ -151,7 +153,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
         jawazNumber: draftToSave.jawazNumber || "",
       });
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(draftToSave));
+      localDraft.setItem(STORAGE_KEY, JSON.stringify(draftToSave));
       return;
     }
 
@@ -168,6 +170,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
   }, [location.state, presetCertificationType]);
 
   useEffect(() => {
+    if (staff && Number(localDraft.getItem("registrationStep")) > 1) return;
     if (
       !formData.certificationType &&
       !formData.domesticCategory &&
@@ -177,10 +180,10 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
       return;
     }
 
-    const savedDraft = localStorage.getItem(STORAGE_KEY);
+    const savedDraft = localDraft.getItem(STORAGE_KEY);
     const draft = savedDraft ? JSON.parse(savedDraft) : {};
 
-    localStorage.setItem(
+    localDraft.setItem(
       STORAGE_KEY,
       JSON.stringify({
         ...draft,
@@ -191,7 +194,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
         jawazNumber: formData.jawazNumber,
       }),
     );
-  }, [formData]);
+  }, [formData, localDraft, staff]);
 
   const certificationOptions = [
     {
@@ -392,7 +395,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
 
     const actualCertificationType = requestData.certificationType;
 
-    const savedDraft = localStorage.getItem(STORAGE_KEY);
+    const savedDraft = localDraft.getItem(STORAGE_KEY);
     const draft = savedDraft ? JSON.parse(savedDraft) : null;
 
     const requestId = draft?.id || 0;
@@ -436,17 +439,17 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
         requestData,
       };
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(draftToSave));
-      localStorage.setItem("registrationStep", "2");
-      if (requestId) sessionStorage.setItem("certificationRequestId", String(requestId));
-      sessionStorage.setItem("selectedCertificationType", formData.certificationType);
-      sessionStorage.setItem("certificationType", actualCertificationType);
-      sessionStorage.setItem("domesticCategory", formData.domesticCategory);
-      sessionStorage.setItem("certificationMainType", formData.mainType);
-      sessionStorage.setItem("requestType", formData.requestType);
-      sessionStorage.setItem("renewalJawazNumber", formData.jawazNumber);
+      localDraft.setItem(STORAGE_KEY, JSON.stringify(draftToSave));
+      localDraft.setItem("registrationStep", "2");
+      if (requestId) sessionDraft.setItem("certificationRequestId", String(requestId));
+      sessionDraft.setItem("selectedCertificationType", formData.certificationType);
+      sessionDraft.setItem("certificationType", actualCertificationType);
+      sessionDraft.setItem("domesticCategory", formData.domesticCategory);
+      sessionDraft.setItem("certificationMainType", formData.mainType);
+      sessionDraft.setItem("requestType", formData.requestType);
+      sessionDraft.setItem("renewalJawazNumber", formData.jawazNumber);
       if (fetchedRenewalCompanyData) {
-        sessionStorage.setItem(
+        sessionDraft.setItem(
           "renewalCompanyData",
           JSON.stringify(fetchedRenewalCompanyData),
         );

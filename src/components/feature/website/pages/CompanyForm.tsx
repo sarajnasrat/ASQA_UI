@@ -1,3 +1,4 @@
+import { useRegistrationStorage } from "./registrationStorage";
 // components/feature/registration/CompanyForm.tsx
 import { toApiUrl } from "../../../../config/api";
 import React, { useState, useEffect } from "react";
@@ -67,6 +68,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
   prefillCompanyData,
 }) => {
   const { t } = useTranslation();
+  const { localDraft } = useRegistrationStorage();
   const { showToast } = useAppToast();
   const { showError, showSuccess } = useToast();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -208,7 +210,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
   ]);
   const [company, setCompany] = useState<any>(null);
   const getCompanyById = async () => {
-    const companyId = localStorage.getItem("companyId");
+    const companyId = localDraft.getItem("companyId");
     if (!companyId || prefillCompanyData) return;
 
     try {
@@ -427,7 +429,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
       websiteUrl: formData.websiteUrl || "",
     };
 
-    const companyIdFromStorage = localStorage.getItem("companyId");
+    const companyIdFromStorage = localDraft.getItem("companyId");
 
     let response;
 
@@ -470,7 +472,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
         response.data?.companyId;
 
       if (companyId) {
-        localStorage.setItem("companyId", String(companyId));
+        localDraft.setItem("companyId", String(companyId));
         setTimeout(() => onSuccess(companyId), 500);
       }
     }
@@ -507,9 +509,9 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
 
   //   if (companyLogo) formDataToSend.append('companyLogo', companyLogo);
   //   if (businessLogo) formDataToSend.append('bussinessLogo', businessLogo);
-  //   if(localStorage.getItem('companyId')) {
+  //   if(localDraft.getItem('companyId')) {
   //     await handleApi(
-  //       () => CompanyService.updateCompany(Number(localStorage.getItem('companyId')), companyData, companyLogo, businessLogo),
+  //       () => CompanyService.updateCompany(Number(localDraft.getItem('companyId')), companyData, companyLogo, businessLogo),
   //       showSuccess, // success callback
   //       showError,   // error callback
   //       t            // translation function
@@ -526,7 +528,7 @@ const CompanyForm: React.FC<CompanyFormProps> = ({
   //   if (response) {
   //     // Wait a bit then call onSuccess with the company ID
   //     const companyId = response.data?.id || response.data?.data?.id || response.data?.companyId;
-  //     localStorage.setItem('companyId', String(companyId));
+  //     localDraft.setItem('companyId', String(companyId));
   //     setTimeout(() => onSuccess(companyId), 500);
   //   }
 

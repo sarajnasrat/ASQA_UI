@@ -1,3 +1,4 @@
+import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
 import { useEffect, useMemo, useState, type ElementType, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -211,6 +212,7 @@ export const Sidebar = ({
     const normalizedLocation = normalizePath(activeSidebarPath);
 
     if (!normalizedPath) return false;
+    if (normalizedLocation === STAFF_REGISTRATION_PATH) return normalizedPath === normalizedLocation;
     if (normalizedPath === "/") return normalizedLocation === "/";
 
     return (

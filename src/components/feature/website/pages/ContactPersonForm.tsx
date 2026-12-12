@@ -1,3 +1,4 @@
+import { useRegistrationStorage } from "./registrationStorage";
 // components/feature/registration/ContactPersonForm.tsx
 import React, { useState, useEffect } from "react";
 import {
@@ -71,6 +72,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
 }) => {
   const { showToast } = useAppToast();
   const { t } = useTranslation();
+  const { localDraft } = useRegistrationStorage();
   const { showError, showSuccess } = useToast();
   const showAddNewContactPersonButton = requestType === "RENEWAL";
 
@@ -136,7 +138,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
     setAddressErrors([]);
     setProvincesPerAddress({});
     setDistrictsPerAddress({});
-    localStorage.removeItem("contactPersonId");
+    localDraft.removeItem("contactPersonId");
   };
 
   useEffect(() => {
@@ -149,7 +151,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
       return;
     }
 
-    const contactPersonId = Number(localStorage.getItem("contactPersonId"));
+    const contactPersonId = Number(localDraft.getItem("contactPersonId"));
 
     if (contactPersonId && !isCreatingNew) {
       getContactPersonById(contactPersonId);
@@ -265,7 +267,7 @@ const loadDistrictsByProvince = async (
       );
       if (!response) return;
       const data = response.data.data;
-      localStorage.setItem("contactPersonId", String(data?.id || id));
+      localDraft.setItem("contactPersonId", String(data?.id || id));
       setIsCreatingNew(false);
       await applyContactPersonData(data);
     } catch (error) {
@@ -302,7 +304,7 @@ const loadDistrictsByProvince = async (
       }
 
       if (data.id) {
-        localStorage.setItem("contactPersonId", String(data.id));
+        localDraft.setItem("contactPersonId", String(data.id));
       }
       setIsCreatingNew(false);
       await applyContactPersonData(data);
@@ -517,7 +519,7 @@ const loadDistrictsByProvince = async (
       };
 
 
-      const contactPersonFromStorage = localStorage.getItem("contactPersonId");
+      const contactPersonFromStorage = localDraft.getItem("contactPersonId");
 
       let response;
 
@@ -537,7 +539,7 @@ const loadDistrictsByProvince = async (
       // OTHERWISE CREATE
       else {
         response = await handleApi(
-          () => CompanyContactPersonService.create(contactPersonData),
+          () => CompanyContactPersonService.create(contactPersonData, companyId),
           showSuccess,
           showError,
           t,
@@ -554,7 +556,7 @@ const loadDistrictsByProvince = async (
           response.data?.companyId;
 
         if (contactPersonId) {
-          localStorage.setItem("contactPersonId", String(contactPersonId));
+          localDraft.setItem("contactPersonId", String(contactPersonId));
         }
       }
 

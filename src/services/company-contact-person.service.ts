@@ -19,11 +19,11 @@ export const CompanyContactPersonService = {
   },
 
   // Create a new contact person
-  create(data: any) {
+  create(data: any, companyId: number) {
     return httpClient.post(`${BASE_URL}`, data, {
       headers: { skipAuth: true },
       params: {
-        companyId: Number(localStorage.getItem("companyId")),
+        companyId,
       }
     });
   },

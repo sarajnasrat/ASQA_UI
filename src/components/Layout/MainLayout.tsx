@@ -73,6 +73,8 @@ import UserSettingsPage from "../feature/user/profile/UserSettingsPage";
 import BackupPage from "../feature/backup/BackupPage";
 import CertificationRequestTracking from "../feature/certification-request/CertificationRequestTracking.tsx";
 import ManageCertificationRequest from "../feature/certification-request/ManageCertificationRequest";
+import Registration from "../feature/website/pages/Registration";
+import { STAFF_REGISTRATION_PATH } from "../../routes/staffRegistration";
 import ManageCertificationRequestView from "../feature/certification-request/ManageCertificationRequestView";
 import InspectionUserList from "../feature/inspectionuser/InspectionUserList";
 import InspectionUserRegistration from "../feature/inspectionuser/InspectionUserRegistration";
@@ -215,6 +217,7 @@ export const MainLayout = () => {
                 element={<CertificationRequestTracking />}
               />
               <Route path="manage-certification-request" element={<ManageCertificationRequest />} />
+              <Route path={STAFF_REGISTRATION_PATH.slice(1)} element={<Registration />} />
               <Route path="certification-request/manage/view/:id" element={<ManageCertificationRequestView />} />
               <Route
                 path="approval-commitee-assignment"

@@ -30,6 +30,8 @@ import CertificationRequestService from "../../../../services/CertificationReque
 import { useTranslation } from "react-i18next";
 import CertificationTypeSelection from "./CertificationTypeSelection";
 import CertificationEntrySelection from "./CertificationEntrySelection";
+import { useRegistrationStorage } from "./registrationStorage";
+import { REQUEST_MANAGEMENT_PATH } from "../../../../routes/staffRegistration";
 
 interface LocationState {
   certificationMainType?: string;
@@ -59,23 +61,43 @@ const REGISTRATION_STORAGE_KEYS = [
   "company_70_attachment_id",
 ];
 
-const clearRegistrationStorage = () => {
+const clearRegistrationStorage = ({ localDraft, sessionDraft, staff }: ReturnType<typeof useRegistrationStorage>) => {
+  if (staff) {
+    for (const storage of [localDraft, sessionDraft]) {
+      storage.keys().forEach((key) => storage.removeItem(key));
+    }
+    return;
+  }
+
   REGISTRATION_STORAGE_KEYS.forEach((key) => {
-    localStorage.removeItem(key);
-    sessionStorage.removeItem(key);
+    localDraft.removeItem(key);
+    sessionDraft.removeItem(key);
   });
 
   // Attachment IDs are stored using the company ID, so clear every
   // registration attachment key instead of only a single hard-coded ID.
-  [localStorage, sessionStorage].forEach((storage) => {
-    Object.keys(storage)
+  [localDraft, sessionDraft].forEach((storage) => {
+    storage.keys()
       .filter((key) => /^company_\d+_attachment_id$/.test(key))
       .forEach((key) => storage.removeItem(key));
   });
 };
 
 const Registration = () => {
+  const [wizardVersion, setWizardVersion] = useState(0);
+  return (
+    <RegistrationWizard
+      key={wizardVersion}
+      onStartNew={() => setWizardVersion((version) => version + 1)}
+    />
+  );
+};
+
+const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
   const { t, i18n } = useTranslation();
+  const registrationStorage = useRegistrationStorage();
+  const { localDraft, sessionDraft, staff } = registrationStorage;
+  const exitPath = staff ? REQUEST_MANAGEMENT_PATH : "/";
   const pdfTemplateRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<number>(1);
   const [companyId, setCompanyId] = useState<number | null>(null);
@@ -122,14 +144,14 @@ const Registration = () => {
   useEffect(() => {
     // Get certification info from location state or session storage
     const state = location.state as LocationState;
-    const storedDraft = localStorage.getItem("certificationDraft");
-    const storedSelectedCertificationType = localStorage.getItem("selectedCertificationType");
-    const storedRequestId = sessionStorage.getItem("certificationRequestId");
-    const storedCertificationType = sessionStorage.getItem("certificationType");
-    const storedDomesticCategory = sessionStorage.getItem("domesticCategory");
-    const storedMainType = sessionStorage.getItem("certificationMainType");
-    const storedRequestType = sessionStorage.getItem("requestType");
-    const storedRenewalCompanyData = sessionStorage.getItem("renewalCompanyData");
+    const storedDraft = localDraft.getItem("certificationDraft");
+    const storedSelectedCertificationType = localDraft.getItem("selectedCertificationType");
+    const storedRequestId = sessionDraft.getItem("certificationRequestId");
+    const storedCertificationType = sessionDraft.getItem("certificationType");
+    const storedDomesticCategory = sessionDraft.getItem("domesticCategory");
+    const storedMainType = sessionDraft.getItem("certificationMainType");
+    const storedRequestType = sessionDraft.getItem("requestType");
+    const storedRenewalCompanyData = sessionDraft.getItem("renewalCompanyData");
     const parsedRenewalCompanyData = storedRenewalCompanyData
       ? JSON.parse(storedRenewalCompanyData)
       : null;
@@ -184,19 +206,19 @@ const Registration = () => {
     }
 
     // Also try to get companyId from session storage
-    const storedCompanyId = sessionStorage.getItem("companyId") || localStorage.getItem("companyId");
+    const storedCompanyId = sessionDraft.getItem("companyId") || localDraft.getItem("companyId");
     if (storedCompanyId) {
       setCompanyId(parseInt(storedCompanyId));
     }
     if (storedDraft) {
-      const savedStep = Number(localStorage.getItem("registrationStep"));
+      const savedStep = Number(localDraft.getItem("registrationStep"));
       if (savedStep === 2 || (storedCompanyId && [3, 4, 5].includes(savedStep))) {
         setStep(savedStep);
       }
     }
 
 
-  }, [location.state]);
+  }, [location.state, localDraft, sessionDraft]);
 
   const steps = [
     {
@@ -271,8 +293,8 @@ const Registration = () => {
     setRenewalCompanyData(fetchedRenewalCompanyData || null);
     if (fetchedRenewalCompanyData?.id) {
       setCompanyId(fetchedRenewalCompanyData.id);
-      sessionStorage.setItem("companyId", String(fetchedRenewalCompanyData.id));
-      localStorage.setItem("companyId", String(fetchedRenewalCompanyData.id));
+      sessionDraft.setItem("companyId", String(fetchedRenewalCompanyData.id));
+      localDraft.setItem("companyId", String(fetchedRenewalCompanyData.id));
     }
     setStep(2);
     showToast(
@@ -284,14 +306,14 @@ const Registration = () => {
 
   const handleCompanySuccess = (id: number) => {
     setCompanyId(id);
-    sessionStorage.setItem("companyId", id.toString());
-    localStorage.setItem("companyId", id.toString());
-    localStorage.setItem("registrationStep", "3");
+    sessionDraft.setItem("companyId", id.toString());
+    localDraft.setItem("companyId", id.toString());
+    localDraft.setItem("registrationStep", "3");
     setStep(3);
   };
 
   const handleContactSuccess = () => {
-    localStorage.setItem("registrationStep", "4");
+    localDraft.setItem("registrationStep", "4");
     setStep(4);
     showToast(
       "success",
@@ -301,7 +323,7 @@ const Registration = () => {
   };
 
   const handleAttachmentSuccess = () => {
-    localStorage.setItem("registrationStep", "5");
+    localDraft.setItem("registrationStep", "5");
     setStep(5);
     showToast(
       "success",
@@ -330,7 +352,7 @@ const Registration = () => {
     setShowConfirmationModal(false);
 
     try {
-      const draft = JSON.parse(localStorage.getItem("certificationDraft") || "null");
+      const draft = JSON.parse(localDraft.getItem("certificationDraft") || "null");
       let requestId = certificationInfo.requestId || draft?.id;
       if (!requestId) {
         if (!draft?.requestData) {
@@ -354,11 +376,17 @@ const Registration = () => {
           return;
         }
         setCertificationInfo({ ...certificationInfo, requestId });
-        localStorage.setItem("certificationDraft", JSON.stringify({ ...draft, id: requestId }));
-        sessionStorage.setItem("certificationRequestId", String(requestId));
+        localDraft.setItem("certificationDraft", JSON.stringify({ ...draft, id: requestId }));
+        sessionDraft.setItem("certificationRequestId", String(requestId));
       }
 
-      const response = await handleApi(
+      // The server may have completed an earlier submission before the tab closed.
+      const savedRequest = staff && (certificationInfo.requestId || draft?.id)
+        ? (await CertificationRequestService.getById(requestId)).data?.data
+        : null;
+      const response = savedRequest?.requestStatus && savedRequest.requestStatus !== "DRAFT"
+        ? { data: { success: true, data: savedRequest } }
+        : await handleApi(
         () =>
           CertificationRequestService.submitAndReview(
             requestId,
@@ -378,7 +406,7 @@ const Registration = () => {
         setSubmittedRequestData(response.data?.data || null);
         setShowSuccessDialog(true); // Show success dialog instead of toast
         // Clear all persisted registration state after successful completion
-        clearRegistrationStorage();
+        clearRegistrationStorage(registrationStorage);
       }
     } catch (error: any) {
       console.error("Failed to submit request:", error);
@@ -447,9 +475,18 @@ const Registration = () => {
     }
   };
 
+  const closeSuccessDialog = () => {
+    if (staff) {
+      clearRegistrationStorage(registrationStorage);
+      onStartNew();
+      return;
+    }
+    setShowSuccessDialog(false);
+  };
+
   const handleCancel = () => {
-    clearRegistrationStorage();
-    navigate("/");
+    clearRegistrationStorage(registrationStorage);
+    navigate(exitPath);
   };
 
   const formatDateTime = (value?: string | null) => {
@@ -524,18 +561,20 @@ const Registration = () => {
   const handleCertificationTypeSelect = (value: string) => {
     setSelectedCertificationType(value);
     setCertificationInfo(null);
-    localStorage.setItem("certificationDraft", JSON.stringify({ selectedCertificationType: value }));
-    localStorage.setItem("selectedCertificationType", value);
-    sessionStorage.setItem("selectedCertificationType", value);
+    if (staff && Number(localDraft.getItem("registrationStep")) > 1) return;
+    localDraft.setItem("certificationDraft", JSON.stringify({ selectedCertificationType: value }));
+    localDraft.setItem("selectedCertificationType", value);
+    sessionDraft.setItem("selectedCertificationType", value);
   };
 
   const handleBackToFirstSelection = () => {
     setStep(1);
     setSelectedCertificationType("");
     setCertificationInfo(null);
-    localStorage.removeItem("registrationStep");
-    localStorage.removeItem("selectedCertificationType");
-    sessionStorage.removeItem("selectedCertificationType");
+    if (staff) return;
+    localDraft.removeItem("registrationStep");
+    localDraft.removeItem("selectedCertificationType");
+    sessionDraft.removeItem("selectedCertificationType");
   };
 
   const handleStepNavigation = (targetStep: number) => {
@@ -753,7 +792,7 @@ const Registration = () => {
                   <div className="bg-white rounded-2xl shadow-2xl overflow-hidden transform transition-all duration-300 success-dialog">
                     {/* Close button */}
                     <button
-                      onClick={() => setShowSuccessDialog(false)}
+                      onClick={closeSuccessDialog}
                       className="absolute top-4 right-4 p-1 hover:bg-gray-100 rounded-full transition-colors z-10"
                     >
                       <X className="h-5 w-5 text-gray-400 hover:text-gray-600" />
@@ -825,22 +864,24 @@ const Registration = () => {
                         <button
                           onClick={() => {
                             setShowSuccessDialog(false);
-                            if (trackingNumber) {
+                            if (staff && submittedRequestData?.id) {
+                              navigate(`/certification-request/manage/view/${submittedRequestData.id}`);
+                            } else if (trackingNumber) {
                               navigate(`/certification-detals?tracking=${encodeURIComponent(trackingNumber)}`);
                             } else {
-                              navigate("/");
+                              navigate(exitPath);
                             }
                           }}
                           className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
                         >
                           <Shield className="h-5 w-5" />
-                          {t("registration.successDialog.trackMyRequest")}
+                          {t(staff ? "staffRegistration.openRequest" : "registration.successDialog.trackMyRequest")}
                         </button>
                         
                         <button
                           onClick={() => {
-                            setShowSuccessDialog(false);
-                            navigate("/");
+                            closeSuccessDialog();
+                            if (!staff) navigate(exitPath);
                           }}
                           className="w-full px-6 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-all duration-200 flex items-center justify-center gap-2"
                         >
@@ -936,7 +977,7 @@ const Registration = () => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            {t("registration.title")}
+            {t(staff ? "staffRegistration.title" : "registration.title")}
           </h1>
           <p className="text-gray-600">{t("registration.subtitle")}</p>
         </div>

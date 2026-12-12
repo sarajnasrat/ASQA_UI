@@ -15,6 +15,7 @@ import type {
 } from "../interface/auth.interface";
 import type { IUser } from "../interface/user.interface";
 import type { MenuItem } from "primereact/menuitem";
+import { clearSessionLocalStorage } from "../routes/staffRegistration";
 import MenuService from "../services/menu.service";
 
 const AuthContext = createContext<IAuthContext | undefined>(undefined);
@@ -80,7 +81,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.clear();
+    clearSessionLocalStorage();
 
     setUser(null);
     setMenus([]);

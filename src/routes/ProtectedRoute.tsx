@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { STAFF_REGISTRATION_PATH } from "./staffRegistration";
 
 const normalizePath = (path: string) => {
   const trimmed = path.trim().replace(/^\/+|\/+$/g, "");
@@ -53,6 +54,7 @@ const getRoutePermission = (pathname: string) => {
   }
   if (
     normalizedPath === "/manage-certification-request" ||
+    normalizedPath === STAFF_REGISTRATION_PATH ||
     normalizedPath.startsWith("/certification-request/manage/")
   ) {
     return "UPDATE_CERTIFICATIONREQUEST";

@@ -1,4 +1,5 @@
 {
+  "staffRegistration": { "register": "Register request", "title": "In-Person Request Registration", "openRequest": "Open request" },
   "contactDirectory": {
     "title": "Contact directory",
     "description": "Find a contact by name or organization, then call or email them directly from the list.",

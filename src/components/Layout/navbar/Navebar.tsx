@@ -1,3 +1,4 @@
+import { clearSessionLocalStorage } from "../../../routes/staffRegistration";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toApiUrl } from "../../../config/api";
 import { useNavigate } from "react-router-dom";
@@ -143,7 +144,7 @@ export const Navbar = ({ collapsed = false, onMenuClick }: NavbarProps) => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.clear();
+    clearSessionLocalStorage();
     setShowUserMenu(false);
     navigate("/login");
   };

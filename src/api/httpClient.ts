@@ -2,6 +2,7 @@ import { refreshSession } from "./sessionRefresh";
 import axios, { type AxiosRequestConfig } from "axios";
 import i18n from "../i18n/i18n";
 import { API_BASE_URL } from "../config/api";
+import { STAFF_REGISTRATION_PATH } from "../routes/staffRegistration";
 
 let isRefreshing = false;
 
@@ -33,8 +34,13 @@ const forceLogout = () => {
 
 // 🔹 Request Interceptor
 httpClient.interceptors.request.use((config) => {
+  if (window.location.pathname.replace(/\/$/, "").toLowerCase() === STAFF_REGISTRATION_PATH
+    && ["post", "put", "patch"].includes(config.method ?? "")
+    && /^\/(certificationrequest|companies|companycontactperson|attachment)(\/|$)/.test(config.url ?? "")) {
+    config.headers.set("X-Staff-Registration", "true");
+  }
   // 🚫 Skip token if skipAuth is true
-  if (!config.headers?.skipAuth) {
+  if (!config.headers?.skipAuth || config.headers.has("X-Staff-Registration")) {
     const token = localStorage.getItem("accessToken");
 
     if (token) {
