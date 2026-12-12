@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { toApiUrl } from "../../../config/api";
 import { Toast } from "primereact/toast";
 import { Button } from "primereact/button";
-import { TieredMenu } from "primereact/tieredmenu";
 import type { MenuItem } from "primereact/menuitem";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import { Dialog } from "primereact/dialog";
@@ -15,9 +14,11 @@ import CompanyService from "../../../services/company.service";
 import ExcelExport from "../../common/ExcelExport";
 import i18n from "../../../i18n/i18n";
 import { useAuth } from "../../../context/AuthContext";
+import CompanyActionMenu from "./CompanyActionMenu";
 import BlacklistedCompanyDialog from "./BlacklistedCompanyDialog";
 
 interface CompanyStatusListProps {
+  manageContactPersons?: boolean;
   classificationType?: "UNREVIEWED" | "WHITELISTED" | "BLACKLISTED" | "SUSPENDED";
   status?:
     | "DRAFT"
@@ -91,26 +92,11 @@ const isMappedStatus = (
       Object.prototype.hasOwnProperty.call(STATUS_LABELS, value),
   );
 
-function CompanyActionMenu({ items, label }: { items: MenuItem[]; label: string }) {
-  const menu = useRef<TieredMenu>(null);
-
-  return (
-    <div className="flex justify-center">
-      <TieredMenu model={items} popup ref={menu} />
-      <Button
-        icon="pi pi-ellipsis-v"
-        aria-label={label}
-        className="p-button-text p-button-sm"
-        onClick={(event) => menu.current?.toggle(event)}
-      />
-    </div>
-  );
-}
-
 export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   status,
   statuses,
   classificationType,
+  manageContactPersons = false,
   title,
   descriptionKey,
 }) => {
@@ -277,6 +263,11 @@ export const CompanyStatusList: React.FC<CompanyStatusListProps> = ({
   const actionTemplate = (rowData: any) => {
     const rowClassification = isBlacklistedList ? "BLACKLISTED" : rowData.classificationType;
     const items: MenuItem[] = [
+      ...(manageContactPersons ? withPermission("VIEW_COMPANY", {
+        label: t("contactPerson.management.title"),
+        icon: "pi pi-users",
+        command: () => navigate(`/company/under-review/${rowData.id}/contact-persons`),
+      }) : []),
       ...(rowClassification !== "BLACKLISTED" ? [{ label: t("company.classification.blacklistButton"), icon: "pi pi-ban", command: () => changeClassification(rowData, "BLACKLISTED") }] : []),
       ...(rowClassification !== "WHITELISTED" ? [{ label: t("company.classification.whitelistButton"), icon: "pi pi-check", command: () => changeClassification(rowData, "WHITELISTED") }] : []),
       ...(["WHITELISTED", "UNREVIEWED"].includes(rowClassification) ? [{ label: t("company.classification.suspendButton"), icon: "pi pi-pause", command: () => changeClassification(rowData, "SUSPENDED") }] : []),

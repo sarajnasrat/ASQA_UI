@@ -1760,6 +1760,7 @@
     "downloadPdf": "Download PDF"
   },
   "contactPerson": {
+    "management": {"title":"Company Contact Person Management","create":"Create contact person","activate":"Set as active","lastContact":"The company must keep at least one contact person.","confirmDelete":"Delete {{name}} from this company?","retry":"Reload contact persons","empty":"No company contact persons found"},
     "info": "Contact Person Information",
     "firstName": "First Name",
     "lastName": "Last Name",

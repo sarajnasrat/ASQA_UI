@@ -13,7 +13,7 @@ import {
 
 import DistrictService from "../../../../services/district.service";
 import { useAppToast } from "../../../../hooks/useToast";
-import CompanyContactPersonService from "../../../../services/company-contact-person.service";
+import CompanyContactPersonService, { type CompanyContactPerson } from "../../../../services/company-contact-person.service";
 import { AddressType } from "../enum/AddressType";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../../hooks/ToastContext";
@@ -43,6 +43,7 @@ interface District {
 }
 
 interface Address {
+  id?: number;
   district?: District | null;
   districtId?: number;
   countryId?: number;
@@ -52,6 +53,8 @@ interface Address {
 }
 
 interface ContactPersonFormProps {
+  managedContact?: CompanyContactPerson;
+  managedCreate?: boolean;
   companyId: number;
   isExistingCompany: boolean;
   requestType?: string;
@@ -63,6 +66,8 @@ interface ContactPersonFormProps {
 
 const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
   companyId,
+  managedContact,
+  managedCreate = false,
   isExistingCompany,
   requestType,
   onSuccess,
@@ -75,6 +80,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
   const { localDraft } = useRegistrationStorage();
   const { showError, showSuccess } = useToast();
   const showAddNewContactPersonButton = requestType === "RENEWAL";
+  const isManaged = managedCreate || Boolean(managedContact);
 
   const [formData, setFormData] = useState({
     firstName: "",
@@ -116,6 +122,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
     Record<number, boolean>
   >({});
   const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [managedReady, setManagedReady] = useState(!managedContact);
 
   const createEmptyAddress = (addressType = AddressType.HEAD_OFFICE): Address => ({
     countryId: undefined,
@@ -146,6 +153,11 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
   }, []);
 
   useEffect(() => {
+    if (managedCreate) return;
+    if (managedContact) {
+      void applyContactPersonData(managedContact).then(() => setManagedReady(true));
+      return;
+    }
     if (!isExistingCompany) {
       resetContactPersonForm();
       return;
@@ -161,7 +173,7 @@ const ContactPersonForm: React.FC<ContactPersonFormProps> = ({
     if (companyId && !isCreatingNew) {
       getActiveCompanyContactPersonByCompanyId(companyId);
     }
-  }, [companyId, isCreatingNew, isExistingCompany]);
+  }, [companyId, isCreatingNew, isExistingCompany, managedContact, managedCreate]);
 
   const loadCountries = async () => {
     try {
@@ -345,6 +357,7 @@ const loadDistrictsByProvince = async (
         }
  
         return {
+          id: address.id,
           countryId,
           provinceId,
           districtId,
@@ -354,7 +367,7 @@ const loadDistrictsByProvince = async (
       }),
     );
 
-    const initialAddresses = mappedAddresses.length
+    const initialAddresses = mappedAddresses.length || managedContact
       ? mappedAddresses
       : [createEmptyAddress()];
 
@@ -483,7 +496,7 @@ const loadDistrictsByProvince = async (
   };
 
   const removeAddress = (index: number) => {
-    if (addresses.length > 1) {
+    if (addresses.length > 1 || isManaged) {
       setAddresses(addresses.filter((_, i) => i !== index));
       setAddressErrors(addressErrors.filter((_, i) => i !== index));
     }
@@ -491,6 +504,7 @@ const loadDistrictsByProvince = async (
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting || !managedReady) return;
 
     if (!validateForm()) {
       showToast("error", t("common.error"), t("common.fillRequiredFields"));
@@ -500,12 +514,16 @@ const loadDistrictsByProvince = async (
     setIsSubmitting(true);
 
     try {
-      // Keep backend-required address fields populated even though they are hidden in the UI.
-      const addressesToSend = addresses.map((addr) => ({
-        district: addr.districtId ? { id: addr.districtId } : null,
-        details: addr.details?.trim() || "N/A",
-        addressType: addr.addressType || AddressType.HEAD_OFFICE,
-      }));
+      const addressesToSend = addresses.map((addr) => {
+        const district = addr.districtId ? { id: addr.districtId } : null;
+        if (isManaged) return { id: addr.id, district };
+
+        return {
+          district,
+          details: addr.details?.trim() || "N/A",
+          addressType: addr.addressType || AddressType.HEAD_OFFICE,
+        };
+      });
 
       // Prepare payload
       const contactPersonData = {
@@ -518,6 +536,17 @@ const loadDistrictsByProvince = async (
         addresses: addressesToSend,
       };
 
+
+      if (isManaged) {
+        const saved = await handleApi(
+          () => managedContact
+            ? CompanyContactPersonService.updateManaged(companyId, managedContact.id, contactPersonData)
+            : CompanyContactPersonService.createManaged(companyId, contactPersonData),
+          showSuccess, showError, t,
+        );
+        if (saved) onSuccess();
+        return;
+      }
 
       const contactPersonFromStorage = localDraft.getItem("contactPersonId");
 
@@ -734,7 +763,7 @@ const loadDistrictsByProvince = async (
               key={index}
               className="mb-6 p-4 bg-gray-50 rounded-lg relative"
             >
-              {addresses.length > 1 && (
+              {(addresses.length > 1 || isManaged) && (
                 <button
                   type="button"
                   onClick={() => removeAddress(index)}
@@ -904,7 +933,7 @@ const loadDistrictsByProvince = async (
           </button>
           <button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !managedReady}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
           >
             {isSubmitting ? (
@@ -913,7 +942,7 @@ const loadDistrictsByProvince = async (
                 {t("common.saving")}
               </>
             ) : (
-              t("common.saveAndContinue")
+              t(isManaged ? "common.save" : "common.saveAndContinue")
             )}
           </button>
         </div>

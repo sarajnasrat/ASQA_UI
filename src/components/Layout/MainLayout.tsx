@@ -20,6 +20,7 @@ import { ProvinceList } from "../feature/location/province/ProvinceList";
 import { CategoryList } from "../feature/category/CategoryList";
 import CompanyList from "../feature/company/CompanyList";
 import CompanyStatusList from "../feature/company/CompanyStatusList";
+import CompanyContactPersonManagement from "../feature/company/CompanyContactPersonManagement";
 import BlacklistedCompanyList from "../feature/company/BlacklistedCompanyList";
 import { CompanyCreate } from "../feature/company/CompanyCreate";
 import CompanyUpdate from "../feature/company/CompanyUpdate";
@@ -414,6 +415,7 @@ export const MainLayout = () => {
                 element={
                   <CompanyStatusList
                     classificationType="UNREVIEWED"
+                    manageContactPersons
                     title="company.classification.statusOptions.UNREVIEWED"
                     descriptionKey="company.listDescriptions.unreviewed"
                   />
@@ -448,6 +450,9 @@ export const MainLayout = () => {
                 }
               />
               <Route path="company/create" element={<ProtectedRoute permission="ADD_COMPANY"><CompanyCreate /></ProtectedRoute>} />
+              <Route path="company/under-review/:companyId/contact-persons"
+                element={<ProtectedRoute permission="VIEW_COMPANY"><CompanyContactPersonManagement /></ProtectedRoute>}
+              />
               <Route path="company/view/:id" element={<CompanyDetails />} />
               <Route path="company/edit/:id" element={<ProtectedRoute permission="UPDATE_COMPANY"><CompanyUpdate /></ProtectedRoute>} />
               <Route path="about-us" element={<AboutUsList />} />
