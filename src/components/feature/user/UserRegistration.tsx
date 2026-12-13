@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { Card } from "primereact/card";
 import { InputText } from "primereact/inputtext";
 import { Password } from "primereact/password";
 import { Dropdown } from "primereact/dropdown";
@@ -12,7 +11,7 @@ import UserService from "../../../services/user.service.ts";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAppToast } from "../../../hooks/useToast.js";
 import { Toast } from "primereact/toast";
-import DynamicBreadcrumb from "../../common/DynamicBreadcrumb.js";
+import { useToast } from "../../../hooks/ToastContext";
 import ZoneService from "../../../services/zone.service.ts";
 import RoleService from "../../../services/role.service.ts";
 import { useTranslation } from "react-i18next";
@@ -43,6 +42,7 @@ export const UserRegistration = ({ onClose, onSaved }: UserRegistrationProps = {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const { toast, showToast } = useAppToast();
+  const { showSuccess } = useToast();
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [profilePreviewUrl, setProfilePreviewUrl] = useState<string | null>(null);
   const [zones, setZones] = useState<{ label: string; value: any }[]>([]);
@@ -129,12 +129,18 @@ export const UserRegistration = ({ onClose, onSaved }: UserRegistrationProps = {
 
       reset();
       setProfileImage(null);
+      setProfilePreviewUrl(null);
+
+      onSaved?.();
+      if (onClose) {
+        showSuccess(t("user.messages.createSuccess"));
+        onClose();
+        return;
+      }
 
       showToast("success", t("common.success"), t("user.messages.createSuccess"));
       setTimeout(() => {
-        onSaved?.();
-        if (onClose) onClose();
-        else navigate(redirectPath, {
+        navigate(redirectPath, {
           state: isFromCommitteeMemberCreate
             ? {
                 fromUserRegistration: true,
@@ -198,344 +204,352 @@ export const UserRegistration = ({ onClose, onSaved }: UserRegistrationProps = {
 
   return (
     <>
-
-
-      <div className="flex justify-center pl-5 pr-5 max-w-8xl mx-auto">
-        <Toast ref={toast} />
-
-        <Dialog
-          visible
-          modal
-          dismissableMask
-          onHide={() => (onClose ? onClose() : navigate("/users"))}
-          header={t("user.form.title.create")}
-          className="w-[min(98vw,1200px)] max-h-[90vh]"
-          contentClassName="max-h-[calc(90vh-5rem)] overflow-y-auto"
-        >
-        <div>
-  
-
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-6 gap-y-5">
-              <div className="order-first flex justify-center min-w-0 col-span-1 md:col-span-2">
-                <div className="relative h-40 w-40 overflow-visible rounded-full border-4 border-white bg-blue-100 shadow-lg ring-4 ring-blue-50">
-                  {profilePreviewUrl ? <img src={profilePreviewUrl} alt={t("user.labels.profileImage")} className="h-full w-full rounded-full object-cover" /> : <div className="flex h-full w-full items-center justify-center rounded-full text-2xl font-semibold text-blue-500"><i className="pi pi-user" /></div>}
-                  <label htmlFor="user-profile-image" className="absolute bottom-0 right-0 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-700"><i className="pi pi-camera text-base" /></label>
-                  <input id="user-profile-image" type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0] || null; setProfileImage(file); setProfilePreviewUrl(file ? URL.createObjectURL(file) : null); }} />
-                </div>
+      <Toast ref={toast} />
+      <Dialog
+        visible
+        modal
+        dismissableMask={false}
+        closeOnEscape={false}
+        onHide={() => (onClose ? onClose() : navigate("/users"))}
+        header={t("user.form.title.create")}
+        className="user-form-dialog"
+        draggable={false}
+        resizable={false}
+      >
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <div className="user-form-grid grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+            <div className="flex items-center gap-4 sm:col-span-2">
+              <div className="relative size-16 shrink-0 rounded-full bg-blue-100 ring-2 ring-blue-50">
+                {profilePreviewUrl ? <img src={profilePreviewUrl} alt={t("user.labels.profileImage")} className="h-full w-full rounded-full object-cover" /> : <div className="flex h-full w-full items-center justify-center rounded-full text-2xl font-semibold text-blue-500"><i className="pi pi-user" /></div>}
               </div>
-              {/* First Name */}
-              <Controller
-                name="firstName"
-                control={control}
-                rules={{ required: t("user.validation.firstNameRequired") }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.firstName")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <InputText
-                      {...field}
-                      placeholder={t("user.placeholders.firstName")}
-                      className={`user-registration-control w-full ${errors.firstName ? "p-invalid" : ""}`}
-                    />
-                    {errors.firstName && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.firstName.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+              <div className="min-w-0">
+                <label htmlFor="user-profile-image" className="mb-1 block text-sm font-semibold">
+                  {t("user.labels.profileImage")}
+                </label>
+                <input
+                  id="user-profile-image"
+                  type="file"
+                  accept="image/*"
+                  className="user-form-photo"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0] ?? null;
+                    setProfileImage(file);
+                    setProfilePreviewUrl(file ? URL.createObjectURL(file) : null);
+                  }}
+                />
+              </div>
+            </div>
+            {/* First Name */}
+            <Controller
+              name="firstName"
+              control={control}
+              rules={{ required: t("user.validation.firstNameRequired") }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-firstName" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.firstName")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <InputText
+                    {...field}
+                    id="user-create-firstName"
+                    placeholder={t("user.placeholders.firstName")}
+                    className={`user-registration-control w-full ${errors.firstName ? "p-invalid" : ""}`}
+                  />
+                  {errors.firstName && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.firstName.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Last Name */}
-              <Controller
-                name="lastName"
-                control={control}
-                rules={{ required: t("user.validation.lastNameRequired") }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.lastName")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <InputText
-                      {...field}
-                      placeholder={t("user.placeholders.lastName")}
-                      className={`user-registration-control w-full ${errors.lastName ? "p-invalid" : ""}`}
-                    />
-                    {errors.lastName && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.lastName.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+            {/* Last Name */}
+            <Controller
+              name="lastName"
+              control={control}
+              rules={{ required: t("user.validation.lastNameRequired") }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-lastName" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.lastName")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <InputText
+                    {...field}
+                    id="user-create-lastName"
+                    placeholder={t("user.placeholders.lastName")}
+                    className={`user-registration-control w-full ${errors.lastName ? "p-invalid" : ""}`}
+                  />
+                  {errors.lastName && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.lastName.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Phone Number */}
-              <Controller
-                name="phoneNumber"
-                control={control}
-                rules={{
-                  required: t("user.validation.phoneRequired"),
-                  pattern: {
-                    value: /^07\d{8}$/,
-                    message: t("user.validation.phoneInvalid"),
-                  },
-                }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.phoneNumber")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <InputText
-                      {...field}
-                      placeholder={t("user.placeholders.phoneNumber")}
-                      maxLength={10}
-                      className={`user-registration-control w-full ${errors.phoneNumber ? "p-invalid" : ""}`}
-                    />
-                    {errors.phoneNumber && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.phoneNumber.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+            {/* Phone Number */}
+            <Controller
+              name="phoneNumber"
+              control={control}
+              rules={{
+                required: t("user.validation.phoneRequired"),
+                pattern: {
+                  value: /^07\d{8}$/,
+                  message: t("user.validation.phoneInvalid"),
+                },
+              }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-phoneNumber" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.phoneNumber")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <InputText
+                    {...field}
+                    id="user-create-phoneNumber"
+                    placeholder={t("user.placeholders.phoneNumber")}
+                    maxLength={10}
+                    className={`user-registration-control w-full ${errors.phoneNumber ? "p-invalid" : ""}`}
+                  />
+                  {errors.phoneNumber && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.phoneNumber.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Email */}
-              <Controller
-                name="email"
-                control={control}
-                rules={{
-                  required: t("user.validation.emailRequired"),
-                  pattern: {
-                    value: /^\S+@\S+\.\S+$/,
-                    message: t("user.validation.emailInvalid"),
-                  },
-                }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.email")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <InputText
-                      {...field}
-                      type="email"
-                      placeholder={t("user.placeholders.email")}
-                      className={`user-registration-control w-full ${errors.email ? "p-invalid" : ""}`}
-                    />
-                    {errors.email && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.email.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+            {/* Email */}
+            <Controller
+              name="email"
+              control={control}
+              rules={{
+                required: t("user.validation.emailRequired"),
+                pattern: {
+                  value: /^\S+@\S+\.\S+$/,
+                  message: t("user.validation.emailInvalid"),
+                },
+              }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-email" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.email")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <InputText
+                    {...field}
+                    id="user-create-email"
+                    type="email"
+                    placeholder={t("user.placeholders.email")}
+                    className={`user-registration-control w-full ${errors.email ? "p-invalid" : ""}`}
+                  />
+                  {errors.email && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.email.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Password */}
-              <Controller
-                name="password"
-                control={control}
-                rules={{
-                  required: t("user.validation.passwordRequired"),
-                  minLength: {
-                    value: 6,
-                    message: t("user.validation.passwordMinLength"),
-                  },
-                }}
-                render={({ field }) => (
-                  <div className="min-w-0 w-full md:col-span-1">
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.password")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <Password
-                      {...field}
-                      toggleMask
-                      feedback={false}
-                      placeholder={t("user.placeholders.password")}
-                      className={`user-registration-password !w-full ${errors.password ? "p-invalid" : ""}`}
-                      inputClassName="user-registration-control w-full"
-                      style={{ width: "20rem" }}
-                      inputStyle={{ width: "100%" }}
-                    />
-                    {passwordValue && (
-                      <div className="mt-2">
-                        <div className="flex items-center gap-2 mb-1">
-                          <div className="flex-1 h-1 bg-gray-200 rounded-full">
-                            <div
-                              className={`h-1 rounded-full ${strength.color}`}
-                              style={{
-                                width: `${(strength.score / 5) * 100}%`,
-                              }}
-                            />
-                          </div>
-                          <small className={strength.textColor}>
-                            {strength.label}
-                          </small>
+            {/* Password */}
+            <Controller
+              name="password"
+              control={control}
+              rules={{
+                required: t("user.validation.passwordRequired"),
+                minLength: {
+                  value: 6,
+                  message: t("user.validation.passwordMinLength"),
+                },
+              }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-password" className="mb-2 flex items-baseline gap-1 text-sm font-semibold">
+                    <span>{t("user.fields.password")}</span>
+                    <span className="text-red-500" aria-hidden="true">*</span>
+                  </label>
+                  <Password
+                    {...field}
+                    inputId="user-create-password"
+                    aria-required="true"
+                    toggleMask
+                    feedback={false}
+                    placeholder={t("user.placeholders.password")}
+                    className={`user-registration-password ${errors.password ? "p-invalid" : ""}`}
+                    inputClassName="user-registration-control"
+                  />
+                  {passwordValue && (
+                    <div className="mt-2">
+                      <div className="flex items-center gap-2 mb-1">
+                        <div className="flex-1 h-1 bg-gray-200 rounded-full">
+                          <div
+                            className={`h-1 rounded-full ${strength.color}`}
+                            style={{
+                              width: `${(strength.score / 5) * 100}%`,
+                            }}
+                          />
                         </div>
+                        <small className={strength.textColor}>
+                          {strength.label}
+                        </small>
                       </div>
-                    )}
-                    {errors.password && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.password.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+                    </div>
+                  )}
+                  {errors.password && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.password.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Confirm Password */}
-              <Controller
-                name="confirmPassword"
-                control={control}
-                rules={{
-                  required: t("user.validation.confirmPasswordRequired"),
-                  validate: (value) =>
-                    value === passwordValue || t("user.validation.passwordsNotMatch"),
-                }}
-                render={({ field }) => (
-                  <div className="min-w-0 w-full md:col-span-1">
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.confirmPassword")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <Password
-                      {...field}
-                      toggleMask
-                      feedback={false}
-                      placeholder={t("user.placeholders.confirmPassword")}
-                      className={`user-registration-password w-full! ${errors.confirmPassword ? "p-invalid" : ""}`}
-                      inputClassName="user-registration-control w-full"
-                 
-                    />
-                    {field.value && passwordValue && field.value !== passwordValue && (
-                      <small className="text-orange-500 block mt-1">
-                        {t("user.validation.passwordsDoNotMatch")}
-                      </small>
-                    )}
-                    {field.value && passwordValue && field.value === passwordValue && (
-                      <small className="text-green-500 block mt-1">
-                        ✓ {t("user.validation.passwordsMatch")}
-                      </small>
-                    )}
-                    {errors.confirmPassword && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.confirmPassword.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
+            {/* Confirm Password */}
+            <Controller
+              name="confirmPassword"
+              control={control}
+              rules={{
+                required: t("user.validation.confirmPasswordRequired"),
+                validate: (value) =>
+                  value === passwordValue || t("user.validation.passwordsNotMatch"),
+              }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-confirmPassword" className="mb-2 flex items-baseline gap-1 text-sm font-semibold">
+                    <span>{t("user.fields.confirmPassword")}</span>
+                    <span className="text-red-500" aria-hidden="true">*</span>
+                  </label>
+                  <Password
+                    {...field}
+                    inputId="user-create-confirmPassword"
+                    aria-required="true"
+                    toggleMask
+                    feedback={false}
+                    placeholder={t("user.placeholders.confirmPassword")}
+                    className={`user-registration-password ${errors.confirmPassword ? "p-invalid" : ""}`}
+                    inputClassName="user-registration-control"
+                  />
+                  {field.value && passwordValue && field.value !== passwordValue && (
+                    <small className="text-orange-500 block mt-1">
+                      {t("user.validation.passwordsDoNotMatch")}
+                    </small>
+                  )}
+                  {field.value && passwordValue && field.value === passwordValue && (
+                    <small className="text-green-500 block mt-1">
+                      {t("user.validation.passwordsMatch")}
+                    </small>
+                  )}
+                  {errors.confirmPassword && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.confirmPassword.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
-              {/* Role */}
-              <Controller
-                name="role"
-                control={control}
-                rules={{ required: t("user.validation.roleRequired") }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.role")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <Dropdown
-                      {...field}
-                      options={roles}
-                      placeholder={t("user.placeholders.selectRole")}
-                      className={`user-registration-control w-full ${errors.role ? "p-invalid" : ""}`}
-                    />
-                    {errors.role && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.role.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
-
-              <Controller
-                name="active"
-                control={control}
-                defaultValue={true}
-                render={({ field }) => (
-                  <div className="order-last flex items-center gap-2 md:col-span-2">
-                    <Checkbox inputId="user-active" checked={field.value ?? true} onChange={(e) => field.onChange(e.checked)} />
-                    <label htmlFor="user-active" className="text-sm font-medium text-gray-700">{t("user.status.active")}</label>
-                  </div>
-                )}
-              />
-
-              {/* Zone */}
-              <Controller
-                name="zoneId"
-                control={control}
-                rules={{ required: t("user.validation.zoneRequired") }}
-                render={({ field }) => (
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-slate-700">
-                      {t("user.fields.zone")}{" "}
-                      <span className="text-red-500">*</span>
-                    </label>
-                    <Dropdown
-                      {...field}
-                      options={zones}
-                      placeholder={t("user.placeholders.selectZone")}
-                      className={`user-registration-control w-full ${errors.zoneId ? "p-invalid" : ""}`}
-                    />
-                    {errors.zoneId && (
-                      <small className="text-red-500 block mt-1">
-                        {errors.zoneId.message}
-                      </small>
-                    )}
-                  </div>
-                )}
-              />
-            </div>
+            {/* Role */}
+            <Controller
+              name="role"
+              control={control}
+              rules={{ required: t("user.validation.roleRequired") }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-role" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.role")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Dropdown
+                    {...field}
+                    inputId="user-create-role"
+                    options={roles}
+                    placeholder={t("user.placeholders.selectRole")}
+                    className={`user-registration-control w-full ${errors.role ? "p-invalid" : ""}`}
+                  />
+                  {errors.role && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.role.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
 
 
-            {/* Action Buttons */}
-            <div className="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
-              <Button
-                label={t("user.buttons.cancel")}
-                type="button"
-                severity="secondary"
-                raised
-                text
-                icon="pi pi-times"
-                onClick={() => onClose ? onClose() : navigate(redirectPath, {
-                    state: isFromCommitteeMemberCreate
-                      ? {
-                          fromUserRegistration: true,
-                          committeeId: navigationState.committeeId ?? null,
-                          commiteeType: navigationState.commiteeType ?? null,
-                        }
-                      : undefined,
-        })}
-                className="p-button-outlined"
-                style={{ minWidth: "100px" }}
-              />
-              <Button
-                label={t("user.buttons.save")}
-                type="submit"
-                severity="info"
-                raised
-                text
-                icon="pi pi-save"
-                loading={isSubmitting}
-                style={{ minWidth: "100px" }}
-              />
-            </div>
-          </form>
-        </div>
-        </Dialog>
-      </div>
+            {/* Zone */}
+            <Controller
+              name="zoneId"
+              control={control}
+              rules={{ required: t("user.validation.zoneRequired") }}
+              render={({ field }) => (
+                <div>
+                  <label htmlFor="user-create-zoneId" className="mb-2 block text-sm font-semibold text-slate-700">
+                    {t("user.fields.zone")}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <Dropdown
+                    {...field}
+                    inputId="user-create-zoneId"
+                    options={zones}
+                    placeholder={t("user.placeholders.selectZone")}
+                    className={`user-registration-control w-full ${errors.zoneId ? "p-invalid" : ""}`}
+                  />
+                  {errors.zoneId && (
+                    <small className="text-red-500 block mt-1">
+                      {errors.zoneId.message}
+                    </small>
+                  )}
+                </div>
+              )}
+            />
+            <Controller
+              name="active"
+              control={control}
+              defaultValue={true}
+              render={({ field }) => (
+                <div className="flex items-center gap-2 sm:col-span-2">
+                  <Checkbox inputId="user-active" checked={field.value ?? true} onChange={(e) => field.onChange(e.checked)} />
+                  <label htmlFor="user-active" className="text-sm font-medium text-gray-700">{t("user.status.active")}</label>
+                </div>
+              )}
+            />
+          </div>
+
+
+          {/* Action Buttons */}
+          <div className="user-form-actions">
+            <Button
+              label={t("user.buttons.cancel")}
+              type="button"
+              severity="secondary"
+              icon="pi pi-times"
+              onClick={() => onClose ? onClose() : navigate(redirectPath, {
+                  state: isFromCommitteeMemberCreate
+                    ? {
+                        fromUserRegistration: true,
+                        committeeId: navigationState.committeeId ?? null,
+                        commiteeType: navigationState.commiteeType ?? null,
+                      }
+                    : undefined,
+      })}
+              outlined
+            />
+            <Button
+              label={t("user.buttons.save")}
+              type="submit"
+              severity="info"
+              icon="pi pi-save"
+              loading={isSubmitting}
+            />
+          </div>
+        </form>
+      </Dialog>
     </>
   );
 };

@@ -1,6 +1,5 @@
 import { useForm, Controller } from "react-hook-form";
 import { toApiUrl } from "../../../config/api";
-import { Card } from "primereact/card";
 import { InputText } from "primereact/inputtext";
 import { Dropdown } from "primereact/dropdown";
 import { Button } from "primereact/button";
@@ -13,7 +12,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Toast } from "primereact/toast";
 import { useAppToast } from "../../../hooks/useToast";
-import DynamicBreadcrumb from "../../common/DynamicBreadcrumb";
 import SkeletonForm from "../../common/SkeletonForm";
 import { useTranslation } from "react-i18next";
 import { useToast } from "../../../hooks/ToastContext";
@@ -46,7 +44,6 @@ export const EditUser = ({ userId, onClose, onSaved }: EditUserProps = {}) => {
   const [profileImage, setProfileImage] = useState<File | null>(null);
   const [profilePreviewUrl, setProfilePreviewUrl] = useState<string | null>(null);
   const [existingImageUrl, setExistingImageUrl] = useState<string | null>(null);
-  const [existingImageName, setExistingImageName] = useState("");
   const [zones, setZones] = useState<ZoneOption[]>([]);
   const [roles, setRoles] = useState<{ label: string; value: string }[]>([]);
   const { showError, showSuccess } = useToast();
@@ -129,7 +126,6 @@ export const EditUser = ({ userId, onClose, onSaved }: EditUserProps = {}) => {
         });
 
         setExistingImageUrl(user?.profileImage ? toApiUrl(user.profileImage) : null);
-        setExistingImageName(user?.profileImage?.split("/").pop() || "");
 
       } catch {
         showToast("error", t("common.error"), t("user.messages.loadFailed"));
@@ -177,11 +173,10 @@ export const EditUser = ({ userId, onClose, onSaved }: EditUserProps = {}) => {
       );
       if (response?.status === 200) {
         onSaved?.();
-        if (onClose) onClose();
-        else {
-        setTimeout(() => {
-          navigate("/users");
-        }, 1000);
+        if (!onClose) {
+          setTimeout(() => {
+            navigate("/users");
+          }, 1000);
         }
       }
     } catch {
@@ -201,213 +196,221 @@ export const EditUser = ({ userId, onClose, onSaved }: EditUserProps = {}) => {
   return (
     <>
       <Toast ref={toast} />
-
-    
-
-      {loading ? (
-        <SkeletonForm skeletonType="row" fields={fields} />
-      ) : (
-        <div className="flex justify-center">
-          <Dialog
-            visible
-            modal
-            dismissableMask
-            onHide={() => (onClose ? onClose() : navigate("/users"))}
-            header={t("user.breadcrumb.editUser")}
-            className="w-[min(98vw,1200px)] max-h-[90vh]"
-            contentClassName="max-h-[calc(90vh-5rem)] overflow-y-auto"
-          >
-          <div>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-x-6 gap-y-5">
-                <div className="order-first flex justify-center min-w-0 col-span-1 md:col-span-2">
-                  <div className="relative h-40 w-40 overflow-visible rounded-full border-4 border-white bg-blue-100 shadow-lg ring-4 ring-blue-50">
-                    {profilePreviewUrl || existingImageUrl ? <img src={profilePreviewUrl || existingImageUrl || ""} alt={t("user.labels.profileImage")} className="h-full w-full rounded-full object-cover" /> : <div className="flex h-full w-full items-center justify-center rounded-full text-2xl font-semibold text-blue-500"><i className="pi pi-user" /></div>}
-                    <label htmlFor="user-edit-profile-image" className="absolute bottom-0 right-0 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-700"><i className="pi pi-camera text-base" /></label>
-                    <input id="user-edit-profile-image" type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0] || null; setProfileImage(file); setProfilePreviewUrl(file ? URL.createObjectURL(file) : null); }} />
-                  </div>
+      <Dialog
+        visible
+        modal
+        dismissableMask={false}
+        closeOnEscape={false}
+        onHide={() => (onClose ? onClose() : navigate("/users"))}
+        header={t("user.breadcrumb.editUser")}
+        className="user-form-dialog"
+        draggable={false}
+        resizable={false}
+      >
+        {loading ? (
+          <SkeletonForm skeletonType="row" fields={fields} />
+        ) : (
+          <form onSubmit={handleSubmit(onSubmit)}>
+            <div className="user-form-grid grid grid-cols-1 gap-x-5 gap-y-4 sm:grid-cols-2">
+              <div className="flex items-center gap-4 sm:col-span-2">
+                <div className="relative size-16 shrink-0 rounded-full bg-blue-100 ring-2 ring-blue-50">
+                  {profilePreviewUrl || existingImageUrl ? <img src={profilePreviewUrl || existingImageUrl || ""} alt={t("user.labels.profileImage")} className="h-full w-full rounded-full object-cover" /> : <div className="flex h-full w-full items-center justify-center rounded-full text-2xl font-semibold text-blue-500"><i className="pi pi-user" /></div>}
                 </div>
-                <Controller
-                  name="firstName"
-                  control={control}
-                  rules={{ required: t("user.validation.firstNameRequired") }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.firstName")}
-                      </label>
-                      <InputText {...field} className="user-registration-control w-full" />
-                      {errors.firstName && (
-                        <small className="text-red-500">
-                          {errors.firstName.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="lastName"
-                  control={control}
-                  rules={{ required: t("user.validation.lastNameRequired") }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.lastName")}
-                      </label>
-                      <InputText {...field} className="user-registration-control w-full" />
-                      {errors.lastName && (
-                        <small className="text-red-500">
-                          {errors.lastName.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="phoneNumber"
-                  control={control}
-                  rules={{
-                    required: t("user.validation.phoneRequired"),
-                    pattern: {
-                      value: /^07\d{8}$/,
-                      message: t("user.validation.phoneInvalid"),
-                    },
-                  }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.phoneNumber")}
-                      </label>
-                      <InputText
-                        {...field}
-                        placeholder={t("user.placeholders.phoneNumber")}
-                        maxLength={10}
-                        className="user-registration-control w-full"
-                      />
-                      {errors.phoneNumber && (
-                        <small className="text-red-500">
-                          {errors.phoneNumber.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="email"
-                  control={control}
-                  rules={{
-                    required: t("user.validation.emailRequired"),
-                    pattern: {
-                      value: /^\S+@\S+\.\S+$/,
-                      message: t("user.validation.emailInvalid"),
-                    },
-                  }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.email")}
-                      </label>
-                      <InputText {...field} type="email" className="user-registration-control w-full" />
-                      {errors.email && (
-                        <small className="text-red-500">
-                          {errors.email.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="role"
-                  control={control}
-                  rules={{ required: t("user.validation.roleRequired") }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.role")}
-                      </label>
-                      <Dropdown
-                        {...field}
-                        options={roles}
-                        placeholder={t("user.placeholders.selectRole")}
-                        className="user-registration-control w-full"
-                      />
-                      {errors.role && (
-                        <small className="text-red-500">
-                          {errors.role.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="active"
-                  control={control}
-                  render={({ field }) => (
-                    <div className="order-last flex items-center gap-2 md:col-span-2">
-                      <Checkbox inputId="user-edit-active" checked={field.value ?? true} onChange={(e) => field.onChange(e.checked)} />
-                      <label htmlFor="user-edit-active" className="text-sm font-medium text-gray-700">{t("user.status.active")}</label>
-                    </div>
-                  )}
-                />
-
-                <Controller
-                  name="zoneId"
-                  control={control}
-                  rules={{ required: t("user.validation.zoneRequired") }}
-                  render={({ field }) => (
-                    <div>
-                      <label className="mb-2 block text-sm font-semibold text-slate-700">
-                        {t("user.fields.zone")}{" "}
-                        <span className="text-red-500">*</span>
-                      </label>
-                      <Dropdown
-                        {...field}
-                        options={zones}
-                        placeholder={t("user.placeholders.selectZone")}
-                        className={`w-full ${errors.zoneId ? "p-invalid" : ""}`}
-                      />
-                      {errors.zoneId && (
-                        <small className="text-red-500">
-                          {errors.zoneId.message}
-                        </small>
-                      )}
-                    </div>
-                  )}
-                />
+                <div className="min-w-0">
+                  <label htmlFor="user-edit-profile-image" className="mb-1 block text-sm font-semibold">
+                    {t("user.labels.profileImage")}
+                  </label>
+                  <input
+                    id="user-edit-profile-image"
+                    type="file"
+                    accept="image/*"
+                    className="user-form-photo"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0] ?? null;
+                      setProfileImage(file);
+                      setProfilePreviewUrl(file ? URL.createObjectURL(file) : null);
+                    }}
+                  />
+                </div>
               </div>
+              <Controller
+                name="firstName"
+                control={control}
+                rules={{ required: t("user.validation.firstNameRequired") }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-firstName" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.firstName")}
+                    </label>
+                    <InputText {...field} id="user-edit-firstName" className="user-registration-control w-full" />
+                    {errors.firstName && (
+                      <small className="text-red-500">
+                        {errors.firstName.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
+
+              <Controller
+                name="lastName"
+                control={control}
+                rules={{ required: t("user.validation.lastNameRequired") }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-lastName" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.lastName")}
+                    </label>
+                    <InputText {...field} id="user-edit-lastName" className="user-registration-control w-full" />
+                    {errors.lastName && (
+                      <small className="text-red-500">
+                        {errors.lastName.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
+
+              <Controller
+                name="phoneNumber"
+                control={control}
+                rules={{
+                  required: t("user.validation.phoneRequired"),
+                  pattern: {
+                    value: /^07\d{8}$/,
+                    message: t("user.validation.phoneInvalid"),
+                  },
+                }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-phoneNumber" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.phoneNumber")}
+                    </label>
+                    <InputText
+                      {...field}
+                      id="user-edit-phoneNumber"
+                      placeholder={t("user.placeholders.phoneNumber")}
+                      maxLength={10}
+                      className="user-registration-control w-full"
+                    />
+                    {errors.phoneNumber && (
+                      <small className="text-red-500">
+                        {errors.phoneNumber.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
+
+              <Controller
+                name="email"
+                control={control}
+                rules={{
+                  required: t("user.validation.emailRequired"),
+                  pattern: {
+                    value: /^\S+@\S+\.\S+$/,
+                    message: t("user.validation.emailInvalid"),
+                  },
+                }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-email" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.email")}
+                    </label>
+                    <InputText {...field} id="user-edit-email" type="email" className="user-registration-control w-full" />
+                    {errors.email && (
+                      <small className="text-red-500">
+                        {errors.email.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
+
+              <Controller
+                name="role"
+                control={control}
+                rules={{ required: t("user.validation.roleRequired") }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-role" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.role")}
+                    </label>
+                    <Dropdown
+                      {...field}
+                      inputId="user-edit-role"
+                      options={roles}
+                      placeholder={t("user.placeholders.selectRole")}
+                      className="user-registration-control w-full"
+                    />
+                    {errors.role && (
+                      <small className="text-red-500">
+                        {errors.role.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
 
 
-              <div className="flex justify-start gap-2 pt-4">
-                <Button
-                  label={t("user.buttons.update")}
-                  icon="pi pi-save"
-                  text
-                  raised
-                  severity="info"
-                  type="submit"
-                  loading={isSubmitting}
-                />
+              <Controller
+                name="zoneId"
+                control={control}
+                rules={{ required: t("user.validation.zoneRequired") }}
+                render={({ field }) => (
+                  <div>
+                    <label htmlFor="user-edit-zoneId" className="mb-2 block text-sm font-semibold text-slate-700">
+                      {t("user.fields.zone")}{" "}
+                      <span className="text-red-500">*</span>
+                    </label>
+                    <Dropdown
+                      {...field}
+                      inputId="user-edit-zoneId"
+                      options={zones}
+                      placeholder={t("user.placeholders.selectZone")}
+                      className={`user-registration-control w-full ${errors.zoneId ? "p-invalid" : ""}`}
+                    />
+                    {errors.zoneId && (
+                      <small className="text-red-500">
+                        {errors.zoneId.message}
+                      </small>
+                    )}
+                  </div>
+                )}
+              />
+              <Controller
+                name="active"
+                control={control}
+                render={({ field }) => (
+                  <div className="flex items-center gap-2 sm:col-span-2">
+                    <Checkbox inputId="user-edit-active" checked={field.value ?? true} onChange={(e) => field.onChange(e.checked)} />
+                    <label htmlFor="user-edit-active" className="text-sm font-medium text-gray-700">{t("user.status.active")}</label>
+                  </div>
+                )}
+              />
+            </div>
 
-                <Button
-                  label={t("user.buttons.cancel")}
-                  type="button"
-                  severity="secondary"
-                  text
-                  raised
-                  icon="pi pi-times"
-                  onClick={() => (onClose ? onClose() : navigate("/users"))}
-                />
-              </div>
-            </form>
-          </div>
-          </Dialog>
-        </div>
-      )}
+
+            <div className="user-form-actions">
+              <Button
+                label={t("user.buttons.cancel")}
+                type="button"
+                severity="secondary"
+                outlined
+                icon="pi pi-times"
+                onClick={() => (onClose ? onClose() : navigate("/users"))}
+              />
+              <Button
+                label={t("user.buttons.update")}
+                icon="pi pi-save"
+                severity="info"
+                type="submit"
+                loading={isSubmitting}
+              />
+            </div>
+          </form>
+        )}
+      </Dialog>
     </>
   );
 };

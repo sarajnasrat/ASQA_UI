@@ -295,7 +295,7 @@ export const CommiteeAssignmentDetails: React.FC = () => {
         color: "text-pink-700",
         bgColor: "bg-pink-100",
         icon: <FileText className="h-4 w-4" />,
-        label: t("REPORTED_TO_COMMITTEE"),
+        label: t("certificationRequest.statusOptions.REPORTED_TO_COMMITTEE"),
       },
       REPORT_APPROVED: {
         color: "text-green-700",
@@ -483,7 +483,8 @@ export const CommiteeAssignmentDetails: React.FC = () => {
           getCertificationTypeLabel={getCertificationTypeLabel}
           showRecommendation={
             assignment.committee?.committeeType?.toUpperCase() === "APPROVAL" &&
-            assignment.assignmentStatus !== "ASSIGNED"
+            assignment.assignmentStatus !== "ASSIGNED" &&
+            assignment.assignmentStatus !== "ROLLED_BACK"
           }
           onRollbackRequest={() => setRollbackVisible(true)}
           onBack={() => navigate(getReturnPath())}

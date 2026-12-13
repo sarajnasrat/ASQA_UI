@@ -1074,24 +1074,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
         return;
       }
 
-      if (options.standardFile) {
-        response = await handleApi(
-          () =>
-            AttachmentService.create(
-              options.standardFile!,
-              options.standardFile!.name,
-              request.id,
-              "STANDARD",
-            ),
-          showSuccess,
-          showError,
-          t,
-        );
-        if (!response) {
-          return response;
-        }
-      }
-
       response = await handleApi(
         () =>
           CertificationRequestService.updateStatus(
@@ -1099,7 +1081,8 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
             "STANDARDS_PROVIDED",
             request.company?.id ?? undefined,
             true,
-            selectedStandardAttachmentId ?? undefined,
+            options.standardFile ? undefined : selectedStandardAttachmentId ?? undefined,
+            options.standardFile,
           ),
         showSuccess,
         showError,

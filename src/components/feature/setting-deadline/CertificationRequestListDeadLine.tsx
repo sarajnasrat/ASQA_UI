@@ -547,7 +547,9 @@ export const CertificationRequestListDeadLine = () => {
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between">
               <span className="font-medium text-gray-900">
-                {totalMonths !== null ? `${totalMonths} months` : "—"}
+                {totalMonths !== null
+                  ? t("certificationRequest.deadline.months", { count: totalMonths })
+                  : "—"}
               </span>
               <span className={`text-sm ${getStatusColor()}`}>
                 {getStatusText()}

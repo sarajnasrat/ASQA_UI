@@ -28,6 +28,19 @@ interface CertificationListProps {
   status?: CertificationStatus;
 }
 
+interface CertificationScopeFields {
+  certificationScope?: string | null;
+  requestId?: number;
+  certificationRequestId?: number;
+  certificationRequest?: { id?: number; certificationScope?: string | null };
+  request?: { id?: number; certificationScope?: string | null };
+}
+
+const getCertificationScope = (row: CertificationScopeFields) =>
+  row.certificationScope ||
+  row.certificationRequest?.certificationScope ||
+  row.request?.certificationScope;
+
 export const CertificationList = ({
   status = "DRAFT",
 }: CertificationListProps) => {
@@ -38,6 +51,7 @@ export const CertificationList = ({
   const [first, setFirst] = useState(0);
   const [rows, setRows] = useState(10);
   const [totalRecords, setTotalRecords] = useState(0);
+  const latestLoad = useRef(0);
 
   const { t, i18n } = useTranslation();
   const { toast, showToast } = useAppToast();
@@ -56,6 +70,7 @@ export const CertificationList = ({
   const { hasPermission, withPermission } = useAuth();
 
   const getCertificates = async () => {
+    const load = ++latestLoad.current;
     try {
       setLoading(true);
 
@@ -73,12 +88,38 @@ export const CertificationList = ({
             filterScope || undefined,
           );
 
-      setCertifications(response.data.data);
+      const records = response.data.data;
+      const recordsWithScope =
+        selectedStatus === "UNDER_SUPERVISION"
+          ? await Promise.all(
+              records.map(async (row: CertificationScopeFields) => {
+                const requestId =
+                  row.requestId ??
+                  row.certificationRequestId ??
+                  row.certificationRequest?.id ??
+                  row.request?.id;
+
+                if (getCertificationScope(row) || !requestId) return row;
+
+                try {
+                  const { data } =
+                    await CertificationService.getDetailsByRequestId(requestId);
+                  const certificationScope = getCertificationScope(data.data ?? data);
+                  return { ...row, certificationScope };
+                } catch {
+                  return row;
+                }
+              }),
+            )
+          : records;
+
+      if (load !== latestLoad.current) return;
+      setCertifications(recordsWithScope);
       setTotalRecords(response.data.totalElements);
     } catch (error) {
       console.error("Failed loading certifications", error);
     } finally {
-      setLoading(false);
+      if (load === latestLoad.current) setLoading(false);
     }
   };
 
@@ -361,9 +402,12 @@ export const CertificationList = ({
       field: "certificationScope",
       header: t("certification.scope"),
       sortable: true,
-      body: (rowData: any) => rowData.certificationScope
-        ? t(`certification.scopeOptions.${rowData.certificationScope}`)
-        : t("common.notSpecified"),
+      body: (row: CertificationScopeFields) => {
+        const scope = getCertificationScope(row);
+        return scope
+          ? t(`certification.scopeOptions.${scope}`)
+          : t("common.notSpecified");
+      },
     },
     {
       field: "needSuperVision",

@@ -94,7 +94,7 @@
       "INSPECTION_OVERDUE": "تاخیر در بررسی"
     },
     "requestStatuses": {
-  "COMMITTEE_APPROVED": "گزارش تائید شده هیئت تائید دهی",
+  "COMMITTEE_APPROVED": "گزارش تائید شده کمیته تائیدهی",
       "SUBMITTED": "ثبت شده",
       "UNDER_REVIEW": "تحت بررسی",
       "STANDARDS_PROVIDED": "استندردها ارائه شد",
@@ -420,6 +420,7 @@
     "footer": "© 2026 MCIT. تمام حقوق محفوظ است."
   },
   "fileUpload": {
+    "readyForUpload": "فایل آمادهٔ بارگذاری است",
     "remove": "حذف",
     "removeFile": "فایل را حذف کنید",
     "word": "ورد",
@@ -1219,7 +1220,7 @@
     "manage": { "badge": "مدیریت درخواست‌ها", "title": "مدیریت درخواست‌های تائید", "description": "درخواست را جستجو کرده و وضعیت آن را تغییر دهید.", "emptyTitle": "جستجوی درخواست برای مدیریت", "emptyDescription": "شماره پیگیری یا نام شرکت را وارد کنید.", "selectStatus": "وضعیت جدید را انتخاب کنید" },
     "inspectionCommitteeReferral": "راجع نمودن به هئیت تفتیش",
     "standardsManagement": "مدیریت استانداردها",
-    "committeeApprovedReports": "گزارش های تائید شده هئیت تائید دهی",
+    "committeeApprovedReports": "گزارش های تائید شده کمیته تائیدهی",
     "addstandard": "افزودن استاندارد",
     "printable": "چاپ شده",
     "scanned": "سکن شده",
@@ -1364,7 +1365,7 @@
         "DEADLINE_ASSIGNED": "مهلت تعیین شده",
         "DEADLINE_REQUIRED": "تعین مهلت به مشتری ",
         "INSPECTION_IN_PROGRESS": "درحال انجام تفتیش",
-        "REPORTED_TO_COMMITTEE": "در خواست های هئیت تائیددهی",
+        "REPORTED_TO_COMMITTEE": "در خواست های کمیته تائیدهی",
         "REPORT_APPROVED": "گزارش تایید شده"
       },
       "public": {
@@ -1381,18 +1382,18 @@
         "STANDARDS_PROVIDED": "استانداردها ارائه شد",
         "DEADLINE_ASSIGNED": "مهلت تعیین شد",
         "INSPECTION_IN_PROGRESS": "درحال انجام تفتیش",
-        "REPORTED_TO_COMMITTEE": "گزارش به کمیته تائید دهی ",
+        "REPORTED_TO_COMMITTEE": "گزارش به کمیته تائیدهی",
         "REPORT_APPROVED": "گزارش تایید شده"
       },
-      "COMMITTEE_APPROVED": "گزارش  تائید شده هئیت تائید دهی",
+      "COMMITTEE_APPROVED": "گزارش تائید شده کمیته تائیدهی",
       "DRAFT": "پیش‌ نویس",
       "SUBMITTED": "ارسال شده",
       "REGISTERED": "اهدای سند ثبت دیتابیس",
       "STANDARDS_PROVIDED": " اضافه نمودن استاندرد",
       "DEADLINE_ASSIGNED": "تعیین مهلت به مشتری ",
       "INSPECTION_IN_PROGRESS": "راجع نمودن به هئیت  تفتیش",
-      "REPORTED_TO_COMMITTEE": "گزارش به کمیته",
-      "REPORT_APPROVED": "گذارش تائید شده هیئت تائید دهی",
+      "REPORTED_TO_COMMITTEE": "گزارش به کمیته تائیدهی",
+      "REPORT_APPROVED": "گزارش تائید شده کمیته تائیدهی",
       "PAYMENT_PENDING": "در انتظار پرداخت",
       "PAYMENT_COMPLETED": "تکمیل حق الاجرت",
       "AUTHORITY_DECISION": "درخواست به حکم مقام",
@@ -1527,7 +1528,7 @@
       "USER": "کاربر",
       "REQUEST": "درخواست",
       "INSPECTION_COMMITEE_REPORT": "گزارش کمیته تفتیش",
-      "COMMITEE_APPROVAL_REPORT": "گزارش تاییدی کمیته",
+      "COMMITEE_APPROVAL_REPORT": "گزارش کمیته تائیدهی",
       "ISSUED_CERTIFICATION": "تائید نامه صادر شده",
       "PAYMENT_BILL": "سند پرداخت",
       "AUDIO": "صوتی",
@@ -1945,7 +1946,7 @@
     "Inactive": "غیرفعال",
     "memberCount": "تعداد اعضا",
     "types": {
-      "approval": "هئیت تائید دهی",
+      "approval": "کمیته تائیدهی",
       "inspection": "هئیت تفتیش"
     },
     "validation": {
@@ -2055,7 +2056,8 @@
         "completed": "تکمیل شده"
       },
       "approval": {
-        "notfound": "تعیین approval کمیته پیدا نشد"
+        "noActiveCommittee": "کمیته تائیدهی فعالی وجود ندارد. لطفاً یک کمیته تائیدهی ایجاد یا فعال کنید، سپس درخواست را به آن راجع کنید.",
+        "notfound": "کمیته تائیدهی هنوز ایجاد نشده است. لطفاً ابتدا کمیته تائیدهی را ایجاد کنید، سپس درخواست را به آن راجع کنید."
       },
       "created": "تعیین کمیته با موفقیت ایجاد شد",
       "failedtocreate": "تعیین کمیته ایجاد آن ناموفق بود",
@@ -2068,6 +2070,7 @@
       "notfound": "تعیین کمیته پیدا نشد",
       "committeeName": "نام کمیته",
       "rollbackDescription": "وضعیت درخواستی را که پیشنهاد می‌کنید درخواست به آن برگردد انتخاب کنید. می‌توانید گزارش پشتیبان نیز پیوست کنید.",
+      "rollbackRemark": "درخواست از وضعیت «{{from}}» به وضعیت «{{to}}» برگردانده شد.",
       "rollbackSelect": "وضعیت درخواست را انتخاب کنید"
     },
     "member": {
@@ -3807,7 +3810,7 @@
       "deadlines": "مهلت‌های بین‌المللی",
       "committeeRequests": "درخواست‌های کمیته بین‌المللی",
       "inspectionCommitteeAssignments": "وظایف کمیته تفتیش بین‌المللی",
-      "approvalCommitteeAssignments": "وظایف کمیته تأیید بین‌المللی",
+      "approvalCommitteeAssignments": "وظایف کمیته تائیدهی بین‌المللی",
       "certificationPayments": "پرداخت‌های تصدیق بین‌المللی",
       "approvedRequests": "درخواست‌های بین‌المللی تأییدشده",
       "rejectedRequests": "درخواست‌های بین‌المللی ردشده"

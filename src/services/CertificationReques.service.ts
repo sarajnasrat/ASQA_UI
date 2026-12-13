@@ -98,6 +98,7 @@ export const CertificationRequestService = {
     companyId?: number,
     standardRequired?: boolean,
     standardAttachmentId?: number,
+    standardFile?: File | null,
   ) {
     const params: Record<string, any> = { status };
 
@@ -115,6 +116,15 @@ export const CertificationRequestService = {
       standardAttachmentId !== 0
     ) {
       params.standardAttachmentId = standardAttachmentId;
+    }
+
+    if (standardFile) {
+      const formData = new FormData();
+      formData.append("file", standardFile);
+      return httpClient.patch(`${BASE_URL}/${id}/status`, formData, {
+        params,
+        headers: { "Content-Type": "multipart/form-data" },
+      });
     }
 
     return httpClient.patch(

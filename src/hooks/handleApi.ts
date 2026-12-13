@@ -2,6 +2,17 @@
 import { translateBackendMessage } from "../utils/backendMessage";
 import i18n from "../i18n/i18n";
 
+const formatBackendErrors = (errors: string[]) => {
+  const hasApprovalCommitteeError = errors.some(
+    (error) => error.trim() === "No Active Approval Committee Found",
+  );
+
+  return errors
+    .filter((error) => !hasApprovalCommitteeError || error.trim() !== "common.unexpectederror")
+    .map((error) => translateBackendMessage(error))
+    .join(", ");
+};
+
 export const handleApi = async <T>(
   apiCall: () => Promise<T>,
   showSuccess: (summary: string, detail?: string) => void,
@@ -25,15 +36,7 @@ export const handleApi = async <T>(
       ].filter((message): message is string => typeof message === "string");
       const message =
         backendErrors.length > 0
-          ? backendErrors
-              .map((error) =>
-                translateBackendMessage(
-                  error,
-                  "",
-                  (key) => i18n.t(key),
-                ),
-              )
-              .join(", ")
+          ? formatBackendErrors(backendErrors)
           : resData?.message
             ? translateBackendMessage(
                 resData.message,
@@ -76,15 +79,7 @@ export const handleApi = async <T>(
     ].filter((message): message is string => typeof message === "string");
     const message =
       backendErrors.length > 0
-        ? backendErrors
-            .map((backendError) =>
-              translateBackendMessage(
-                backendError,
-                "",
-                (key) => i18n.t(key),
-              ),
-            )
-            .join(", ")
+        ? formatBackendErrors(backendErrors)
         : responseData?.message
           ? translateBackendMessage(
               responseData.message,

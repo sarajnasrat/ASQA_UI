@@ -394,7 +394,12 @@ export const CertificationDetails: React.FC = () => {
     return new Intl.NumberFormat("en-US", {
       style: "currency",
       currency: "AFN",
-    }).format(value);
+    })
+      .formatToParts(value)
+      .map((part) =>
+        part.type === "currency" ? t("payments.currencyAfghani") : part.value,
+      )
+      .join("");
   };
 
   const labelize = (value?: string) =>

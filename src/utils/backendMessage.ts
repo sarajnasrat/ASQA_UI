@@ -1,6 +1,8 @@
 import i18n from "../i18n/i18n";
 
 const backendMessageAliases: Record<string, string> = {
+  "No Active Approval Committee Found":
+    "commitee.assignment.approval.noActiveCommittee",
   "Invalid language code": "country.errors.invalidLanguageCode",
   "No company was found for the provided Jawaz number.":
     "registration.backend.noCompanyForJawaz",

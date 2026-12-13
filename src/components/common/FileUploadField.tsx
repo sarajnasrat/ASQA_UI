@@ -733,7 +733,7 @@ const FileUploadField: React.FC<FileUploadFieldProps> = ({
         <div className="mt-3 p-3 bg-green-50 border border-green-200 rounded-lg">
           <div className="flex items-center gap-2 text-sm">
             <i className="pi pi-check-circle text-green-600"></i>
-            <span className="text-green-700 font-medium">File ready for upload</span>
+            <span className="text-green-700 font-medium">{t("fileUpload.readyForUpload")}</span>
             <span className="text-green-600 mx-1">•</span>
             <span className="text-green-600 text-xs">
               {selectedFile.name} ({formatSize(selectedFile.size)})

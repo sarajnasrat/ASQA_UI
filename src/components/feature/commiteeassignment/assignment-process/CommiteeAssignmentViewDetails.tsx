@@ -56,6 +56,21 @@ const CommiteeAssignmentViewDetails: React.FC<Props> = ({
   t,
 }) => {
   const request = assignment.certificationRequest;
+  const scheduleStart = assignment.deadlineStart || request?.startDate;
+  const scheduleEnd = assignment.deadlineEnd || request?.endDate;
+  const rollbackStatuses = assignment.remarks
+    ?.trim()
+    .match(/^Rolled back from ([A-Z_]+) to ([A-Z_]+)\.?$/i);
+  const remarks = rollbackStatuses
+    ? t("commitee.assignment.rollbackRemark", {
+        from: t(`certificationRequest.statusOptions.${rollbackStatuses[1].toUpperCase()}`, {
+          defaultValue: rollbackStatuses[1],
+        }).trim(),
+        to: t(`certificationRequest.statusOptions.${rollbackStatuses[2].toUpperCase()}`, {
+          defaultValue: rollbackStatuses[2],
+        }).trim(),
+      })
+    : assignment.remarks;
   const payments = request?.payments || [];
   const assignedByName = assignment.assignedBy
     ? `${assignment.assignedBy.firstName || ""} ${assignment.assignedBy.lastName || ""}`.trim()
@@ -206,23 +221,23 @@ console.log("getAssignmentStatusConfig", getAssignmentStatusConfig)
                 <div>
                   <p className="text-sm text-gray-500 mb-1">{t("common.startDate")}</p>
                   <p className="font-medium text-gray-900">
-                    {formatDate(assignment.deadlineStart)}
+                    {formatDate(scheduleStart)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-gray-500 mb-1">{t("common.endDate")}</p>
                   <p className="font-medium text-gray-900">
-                    {formatDate(assignment.deadlineEnd)}
+                    {formatDate(scheduleEnd)}
                   </p>
                 </div>
               </div>
 
-              {assignment.remarks && (
+              {remarks && (
                 <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
                   <p className="text-sm text-gray-500 mb-1">
                     {t("commitee.assignment.reason")}
                   </p>
-                  <p className="text-gray-900">{assignment.remarks}</p>
+                  <p className="text-gray-900">{remarks}</p>
                 </div>
               )}
             </div>
@@ -376,7 +391,7 @@ console.log("getAssignmentStatusConfig", getAssignmentStatusConfig)
                   {t("commitee.assignment.schedule")}
                 </span>
                 <span className="font-semibold text-gray-900 text-right">
-                  {formatDate(assignment.deadlineStart)} - {formatDate(assignment.deadlineEnd)}
+                  {formatDate(scheduleStart)} - {formatDate(scheduleEnd)}
                 </span>
               </div>
             </div>

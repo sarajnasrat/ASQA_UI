@@ -512,8 +512,57 @@ html[dir="rtl"] .p-dropdown-clear-icon {
   text-align: start;
 }
 /* Consistent form controls inside the user creation dialog. */
-.user-registration-control,
-.user-registration-password .p-password-input {
+.p-dialog.user-form-dialog {
+  width: min(50rem, calc(100vw - 2rem));
+  max-height: min(90vh, calc(100dvh - 2rem));
+  border-radius: 1.25rem;
+}
+
+.user-form-dialog .p-dialog-header {
+  border-radius: 1.25rem 1.25rem 0 0;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem);
+  border-bottom: 1px solid rgb(148 163 184 / 25%);
+}
+
+.user-form-dialog .p-dialog-header .p-dialog-title {
+  font-size: 1.125rem;
+}
+
+.user-form-dialog .p-dialog-content:last-of-type {
+  border-radius: 0 0 1.25rem 1.25rem;
+  padding: 1rem clamp(1rem, 4vw, 1.5rem) 1.25rem;
+}
+
+.user-form-grid > div {
+  min-width: 0;
+}
+
+.user-form-photo {
+  display: block;
+  max-width: 100%;
+  font-size: 0.8125rem;
+}
+
+.user-form-photo::file-selector-button {
+  margin-inline-end: 0.5rem;
+  padding: 0.35rem 0.625rem;
+  border: 1px solid rgb(148 163 184 / 45%);
+  border-radius: 0.5rem;
+  color: inherit;
+  cursor: pointer;
+}
+
+.user-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(148 163 184 / 25%);
+}
+
+.user-registration-control {
   min-height: 2.875rem;
   border: 1px solid #cbd5e1;
   border-radius: 0.625rem;
@@ -646,13 +695,11 @@ html[data-primary-color] .p-multiselect:not(.p-disabled).p-focus {
   box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--app-primary) 20%, transparent) !important;
 }
 
-.user-registration-control:enabled:hover,
-.user-registration-password .p-password-input:enabled:hover {
+.user-registration-control:enabled:hover {
   border-color: #94a3b8;
 }
 
-.user-registration-control:enabled:focus,
-.user-registration-password .p-password-input:enabled:focus {
+.user-registration-control:enabled:focus {
   border-color: #3b82f6;
   box-shadow: 0 0 0 3px rgb(59 130 246 / 15%);
   outline: none;
@@ -675,39 +722,42 @@ html[data-primary-color] .p-multiselect:not(.p-disabled).p-focus {
   padding: 0;
 }
 
-.user-registration-password,
-.user-registration-password .p-password-input {
-  width: 100%;
-}
-
-.user-registration-password,
-.user-registration-password.p-password {
-  display: flex !important;
-  width: 100% !important;
-  min-width: 100% !important;
-  max-width: none !important;
-}
-
-.user-registration-password .p-password-input,
-.user-registration-password input.p-inputtext {
-  flex: 1 1 auto;
-  width: 100% !important;
-  min-width: 0;
+.user-form-grid .user-registration-control,
+.user-form-grid .user-registration-password {
   box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
 }
 
-.user-registration-password .p-password-toggle-mask {
-  width: 2.75rem;
-  height: 100%;
+.user-form-grid .user-registration-password {
+  position: relative;
+  display: block;
+}
+
+.user-registration-password .p-password-input {
+  display: block;
+  padding-inline-end: 3rem;
+}
+
+.user-registration-password .p-icon-field > .p-input-icon {
+  position: absolute;
+  inset: 0;
+  inset-inline-start: auto;
+  inline-size: 2.75rem;
   margin: 0;
-  padding: 0;
-  inset-inline-end: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0 0.625rem 0.625rem 0;
+  color: inherit;
 }
 
-[dir="rtl"] .user-registration-password .p-password-toggle-mask {
-  border-radius: 0.625rem 0 0 0.625rem;
+.user-registration-password :is(.p-password-show-icon, .p-password-hide-icon) {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex-shrink: 0;
+}
+
+.user-registration-password .p-input-icon :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
