@@ -605,7 +605,7 @@ export const InspectionUserList = () => {
           </div>
         }
       >
-        <div className="min-w-0 space-y-6 sm:min-w-[320px]">
+        <div className="min-w-0 w-full space-y-6">
           {/* User Info Card */}
           <div className="group relative overflow-hidden rounded-2xl border border-indigo-100 bg-white p-5 shadow-md transition-all duration-300 hover:shadow-lg">
             <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -641,33 +641,38 @@ export const InspectionUserList = () => {
           {/* Password Fields */}
           <div className="space-y-5">
             <div className="space-y-2.5">
-              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+              <label htmlFor="inspection-reset-password" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
                 <i className="pi pi-lock text-indigo-500" />
                 {t("user.fields.password")}
               </label>
               <Password
+                inputId="inspection-reset-password"
+                autoComplete="new-password"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder={t("user.placeholders.password")}
                 toggleMask
                 feedback={false}
-                className="w-full"
-                inputClassName="w-full rounded-xl border-2 border-gray-200 py-3.5 pl-4 pr-10 text-gray-700 shadow-sm transition-all duration-300 placeholder:text-gray-400 hover:border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20"
+                className="user-registration-password block w-full min-w-0 [&_.p-icon-field]:block [&_.p-icon-field]:w-full"
+                inputClassName="w-full min-w-0 rounded-xl border-2 border-gray-200 py-3.5 ps-4 text-gray-700 shadow-sm transition-all duration-300 placeholder:text-gray-400 hover:border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20"
               />
             </div>
 
             <div className="space-y-2.5">
-              <label className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+              <label htmlFor="inspection-reset-password-confirm" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
                 <i className="pi pi-check-circle text-purple-500" />
                 {t("user.fields.confirmPassword")}
               </label>
               <Password
+                inputId="inspection-reset-password-confirm"
+                autoComplete="new-password"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
                 placeholder={t("user.placeholders.confirmPassword")}
                 toggleMask
                 feedback={false}
-                inputClassName="w-full rounded-xl border-2 border-gray-200 py-3.5 pl-4 pr-10 text-gray-700 shadow-sm transition-all duration-300 placeholder:text-gray-400 hover:border-purple-300 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20"
+                className="user-registration-password block w-full min-w-0 [&_.p-icon-field]:block [&_.p-icon-field]:w-full"
+                inputClassName="w-full min-w-0 rounded-xl border-2 border-gray-200 py-3.5 ps-4 text-gray-700 shadow-sm transition-all duration-300 placeholder:text-gray-400 hover:border-purple-300 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20"
               />
             </div>
           </div>
@@ -676,7 +681,7 @@ export const InspectionUserList = () => {
           <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
             <p className="flex items-center gap-2 text-xs font-medium text-blue-700">
               <i className="pi pi-shield text-blue-500" />
-              Password must be at least 8 characters with letters and numbers
+              {t("user.resetPassword.requirements")}
             </p>
           </div>
         </div>

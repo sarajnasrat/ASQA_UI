@@ -1,10 +1,8 @@
 import React, { useState } from "react";
 import {
-  ArrowLeft,
   CheckCircle,
   Download,
   FileText,
-  Hash,
   Calendar,
   XCircle,
 } from "lucide-react";
@@ -26,7 +24,6 @@ interface Props {
   managementMode?: boolean;
   getStatusButtonLabel: (status: string) => string;
   getCertificationTypeLabel: (type: string) => string;
-  onBack: () => void;
   onStatusAction: (nextStatus: string) => void;
   onDownloadPdf: () => void;
   onPrintBill: () => void;
@@ -46,7 +43,6 @@ const CertificationRequestViewHeader: React.FC<Props> = ({
   getNextStatuses,
   getStatusButtonLabel,
   getCertificationTypeLabel,
-  onBack,
   onStatusAction,
   onDownloadPdf,
   onPrintBill,
@@ -151,16 +147,14 @@ const CertificationRequestViewHeader: React.FC<Props> = ({
                 />
               </div>
             )}
-            {!managementMode && (
-              <button
-                type="button"
-                onClick={onDownloadPdf}
-                className="flex h-11 w-full shrink-0 items-center justify-center self-start rounded-lg border-2 border-gray-400 px-6 font-medium text-gray-700 transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 sm:w-auto"
-              >
-                <Download className="h-4 w-4 mr-2" />
-                {t("common.download")}
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={onDownloadPdf}
+              className="flex h-11 w-full shrink-0 items-center justify-center self-start rounded-lg border-2 border-gray-400 px-6 font-medium text-gray-700 transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 sm:w-auto"
+            >
+              <Download className="h-4 w-4 mr-2" />
+              {t("common.download")}
+            </button>
             {hasPermission("UPDATE_CERTIFICATIONREQUEST") && request.certificationScope === "INTERNATIONAL" &&
               request.requestStatus === "CONTRACT_PENDING" &&
               onOpenContractDialog && (

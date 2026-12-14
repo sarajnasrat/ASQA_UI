@@ -1,4 +1,5 @@
 {
+  "pagination": { "pageReport": "نمایش {first} تا {last} از {totalRecords} مورد" },
   "timePeriod": { "AM": "صبح", "PM": "بعد از چاشت" },
   "staffRegistration": { "register": "ثبت درخواست", "title": "ثبت درخواست های حضوری", "openRequest": "باز کردن درخواست" },
   "contactDirectory": {
@@ -2492,6 +2493,7 @@
     },
     "resetPassword": {
       "title": "بازنشانی رمز عبور کاربر",
+      "requirements": "رمز عبور باید حداقل ۸ کاراکتر داشته باشد و شامل حروف و اعداد باشد.",
       "action": "بازنشانی رمز عبور",
       "button": "بازنشانی رمز عبور",
       "passwordTooShort": "رمز عبور باید حداقل ۶ حرف باشد",
@@ -2871,6 +2873,11 @@
     "updated": "نقش با موفقیت به‌روزرسانی شد"
   },
   "permissions": {
+    "ADD_PAYMENTPRICE": "افزودن تعرفهٔ پرداخت",
+    "DELETE_PAYMENTPRICE": "حذف تعرفهٔ پرداخت",
+    "UPDATE_PAYMENTPRICE": "ویرایش تعرفهٔ پرداخت",
+    "VIEW_PAYMENTPRICE": "مشاهدهٔ تعرفه‌های پرداخت",
+    "VIEW_TRACKING": "مشاهدهٔ پیگیری درخواست",
     "ADD_USER": "افزودن کاربر",
     "UPDATE_USER": "ویرایش کاربر",
     "DELETE_USER": "حذف کاربر",

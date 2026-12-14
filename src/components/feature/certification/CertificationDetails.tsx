@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { API_ORIGIN } from "../../../config/api";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -188,6 +189,10 @@ type CertificationDetails = {
   certificationStatus: string;
   needSuperVision?: boolean;
   lifecycleEvents?: LifecycleEvent[];
+  documentCount?: number;
+  companyAttachmentCount?: number;
+  supervisionCount?: number;
+  paymentAttachments?: Attachment[];
 };
 
 type LifecycleEvent = {
@@ -228,6 +233,10 @@ export const CertificationDetails: React.FC = () => {
   const [activeTab, setActiveTab] = useState<
     "details" | "company" | "documents" | "payments" | "supervision"
   >("details");
+  const [tabVersion, setTabVersion] = useState(0);
+  const [tabResult, setTabResult] = useState<{ key: string; data?: CertificationDetails }>();
+  const [pdfDetails, setPdfDetails] = useState<CertificationDetails | null>(null);
+  const downloadingPdf = React.useRef(false);
   const [expandedSections, setExpandedSections] = useState({
     timeline: true,
     certificateInfo: true,
@@ -243,14 +252,18 @@ export const CertificationDetails: React.FC = () => {
   });
 
   const numericRequestId = Number(requestId);
+  const tabKey = `${numericRequestId}:${activeTab}:${tabVersion}`;
+  const currentTab = tabResult?.key === tabKey ? tabResult : undefined;
+  const tabData = currentTab?.data;
+  const documentData = activeTab === "documents" ? tabData : undefined;
 
   const request = details?.certificationRequest || ({} as CertificationRequest);
-  const company = request?.company || ({} as Company);
-  const contactPerson = request?.contactPerson || ({} as ContactPerson);
-  const payments = request?.payments || [];
+  const companyRequest = activeTab === "company" ? tabData?.certificationRequest : undefined;
+  const company = companyRequest?.company || request?.company || ({} as Company);
+  const contactPerson = companyRequest?.contactPerson || ({} as ContactPerson);
+  const payments = (activeTab === "payments" ? tabData?.certificationRequest?.payments : request?.payments) || [];
   const currentStatus = details?.certificationStatus || "DRAFT";
-  const lifecycleEvents = details?.lifecycleEvents || [];
-  const supervisionEvents = lifecycleEvents.filter((event) => event.eventType === "SUPERVISION");
+  const supervisionEvents = activeTab === "supervision" ? tabData?.lifecycleEvents || [] : [];
 
   const certificationListPath = (status?: string) => {
     const paths: Record<string, string> = {
@@ -264,19 +277,15 @@ export const CertificationDetails: React.FC = () => {
     return location.state?.returnPath || paths[status || currentStatus] || "/certifications";
   };
 
-  const requestAttachments: Attachment[] = request?.attachments || [];
+  const requestAttachments: Attachment[] = documentData?.certificationRequest?.attachments || [];
   const certificateAttachments: Attachment[] = [
-    ...(details?.certificateAttachment ? [details.certificateAttachment] : []),
-    ...(details?.attachments || []),
+    ...(documentData?.certificateAttachment ? [documentData.certificateAttachment] : []),
+    ...(documentData?.attachments || []),
   ];
   const companyAttachments: Attachment[] = [
-    ...(company?.attachments || []),
+    ...(documentData?.certificationRequest?.company?.attachments || []),
   ].reverse();
-
-  // Get all payment attachments
-  const paymentAttachments: Attachment[] = payments.flatMap(
-    (payment) => payment.attachments || [],
-  );
+  const paymentAttachments = documentData?.paymentAttachments || [];
 
   const companyNameField = useMemo(() => {
     if (i18n.language === "dr") return "companyNameDR";
@@ -321,7 +330,7 @@ export const CertificationDetails: React.FC = () => {
     setLoading(true);
 
     const response = await handleApi(
-      () => CertificationService.getDetailsByRequestId(numericRequestId),
+      () => CertificationService.getViewSection(numericRequestId, "DETAILS"),
       () => {},
       (message: string) => showToast("error", t("common.error"), message),
       t,
@@ -329,15 +338,19 @@ export const CertificationDetails: React.FC = () => {
 
     if (response) {
       setDetails(response.data?.data || response.data);
+      setTabVersion((version) => version + 1);
     }
 
     setLoading(false);
   };
 
   const handleDownloadPdf = async () => {
+    if (!details || downloadingPdf.current) return;
+    downloadingPdf.current = true;
     try {
+      const response = await CertificationService.getViewSection(numericRequestId, "PDF");
+      flushSync(() => setPdfDetails(response.data.data));
       await pdfExportRef.current?.downloadPdf();
-      showToast("success", t("common.success"), t("common.download"));
     } catch (error) {
       console.error("Error generating certification PDF:", error);
       showToast(
@@ -345,6 +358,9 @@ export const CertificationDetails: React.FC = () => {
         t("common.error"),
         t("registration.errors.submitFailed"),
       );
+    } finally {
+      downloadingPdf.current = false;
+      setPdfDetails(null);
     }
   };
 
@@ -376,8 +392,30 @@ export const CertificationDetails: React.FC = () => {
   };
 
   useEffect(() => {
-    loadDetails();
+    setActiveTab("details");
+    void loadDetails();
   }, [numericRequestId]);
+
+  useEffect(() => {
+    if (activeTab === "details" || details?.certificationRequestId !== numericRequestId) return;
+    const sections = {
+      company: "COMPANY",
+      documents: "DOCUMENTS",
+      payments: "PAYMENTS",
+      supervision: "SUPERVISION",
+    } as const;
+    const controller = new AbortController();
+    const loadTab = async () => {
+      try {
+        const response = await CertificationService.getViewSection(numericRequestId, sections[activeTab], controller.signal);
+        if (!controller.signal.aborted) setTabResult({ key: tabKey, data: response.data.data });
+      } catch {
+        if (!controller.signal.aborted) setTabResult({ key: tabKey });
+      }
+    };
+    void loadTab();
+    return () => controller.abort();
+  }, [activeTab, details?.certificationRequestId, numericRequestId, tabKey]);
 
   const formatDate = (value?: string) => {
     if (!value) return "-";
@@ -835,23 +873,19 @@ export const CertificationDetails: React.FC = () => {
                   id: "documents",
                   label: t("certification.documents"),
                   icon: <File className="h-4 w-4" />,
-                  badge:
-                    requestAttachments.length +
-                    certificateAttachments.length +
-                    companyAttachments.length +
-                    paymentAttachments.length,
+                  badge: details.documentCount,
                 },
                 {
                   id: "payments",
                   label: t("certification.payments"),
                   icon: <CreditCard className="h-4 w-4" />,
-                  badge: payments.length,
+                  badge: request.payments?.length,
                 },
                 {
                   id: "supervision",
                   label: t("certification.supervision.historyTitle"),
                   icon: <History className="h-4 w-4" />,
-                  badge: supervisionEvents.length,
+                  badge: details.supervisionCount,
                 },
               ].map((tab: any) => (
                 <button
@@ -874,6 +908,17 @@ export const CertificationDetails: React.FC = () => {
               ))}
             </div>
           </div>
+
+          {activeTab !== "details" && !tabData && (
+            currentTab ? (
+              <div role="alert" className="rounded-xl bg-white p-6">
+                <p>{t("certificationRequest.loadFailed")}</p>
+                <button type="button" className="mt-2 text-blue-700 underline" onClick={() => setTabVersion((version) => version + 1)}>
+                  {t("common.refresh")}
+                </button>
+              </div>
+            ) : <div role="status" className="rounded-xl bg-white p-6">{t("common.loading")}</div>
+          )}
 
           {/* Details Tab */}
           {activeTab === "details" && (
@@ -1161,7 +1206,7 @@ export const CertificationDetails: React.FC = () => {
           )}
 
           {/* Payments Tab */}
-          {activeTab === "payments" && (
+          {activeTab === "payments" && tabData && (
             <div className="space-y-6">
               {/* Payments Summary Banner */}
               {/* {payments.length > 0 && (
@@ -1324,7 +1369,7 @@ export const CertificationDetails: React.FC = () => {
           )}
 
           {/* Supervision History Tab */}
-          {activeTab === "supervision" && (
+          {activeTab === "supervision" && tabData && (
             <div className="space-y-6">
               {supervisionEvents.length > 0 ? (
                 <div className="grid grid-cols-1 gap-6">
@@ -1392,7 +1437,7 @@ export const CertificationDetails: React.FC = () => {
           )}
 
           {/* Company Tab */}
-          {activeTab === "company" && (
+          {activeTab === "company" && tabData && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2 space-y-6">
                 {/* Company Header */}
@@ -1621,7 +1666,7 @@ export const CertificationDetails: React.FC = () => {
                     />
                     <CompanyMiniStat
                       label={t("company.labels.documentsCount")}
-                      value={`${companyAttachments.length} `}
+                      value={String(details.companyAttachmentCount ?? 0)}
                     />
                   </div>
                 </PlainCard>
@@ -1819,7 +1864,7 @@ export const CertificationDetails: React.FC = () => {
           )}
 
           {/* Documents Tab */}
-          {activeTab === "documents" && (
+          {activeTab === "documents" && tabData && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <AttachmentCard
                 title={t("certification.requestAttachments")}
@@ -1921,17 +1966,19 @@ export const CertificationDetails: React.FC = () => {
             disabled={rejecting}
           />
         </Dialog>
-        <CompanyPdfExport
+        {pdfDetails && <CompanyPdfExport
           ref={pdfExportRef}
-          company={company}
-          contactPersons={contactPerson?.id ? [contactPerson] : []}
-          certificationRequests={request?.id ? [request] : []}
-          certifications={details ? [details] : []}
+          company={pdfDetails.certificationRequest?.company}
+          contactPersons={pdfDetails.certificationRequest?.contactPerson ? [pdfDetails.certificationRequest.contactPerson] : []}
+          certificationRequests={pdfDetails.certificationRequest ? [pdfDetails.certificationRequest] : []}
+          certifications={[pdfDetails]}
           assetUrl={assetUrl}
-          filename={`certification-${details?.id || "export"}.pdf`}
+          filename={`certification-${pdfDetails.id}.pdf`}
           authorityLogoSrc={`${window.location.origin}/asqanew.png`}
           fallbackLogoSrc={`${window.location.origin}/MOLSA-LOGO.png`}
-        />
+          onSuccess={() => showToast("success", t("common.success"), t("common.download"))}
+          onError={() => showToast("error", t("common.error"), t("registration.errors.submitFailed"))}
+        />}
       </div>
     </>
   );

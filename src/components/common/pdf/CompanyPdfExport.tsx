@@ -331,7 +331,7 @@ const CompanyPdfExport = React.forwardRef<
 
     const handleDownloadPdf = React.useCallback(async () => {
       try {
-        if (!company || !pdfTemplateRef.current) {
+        if (!pdfTemplateRef.current) {
           throw new Error("PDF template not ready");
         }
 
@@ -373,7 +373,7 @@ const CompanyPdfExport = React.forwardRef<
           );
         }
 
-        pdf.save(filename || `company-details-${company.id || "export"}.pdf`);
+        pdf.save(filename || `company-details-${company?.id || "export"}.pdf`);
         onSuccess?.();
       } catch (error) {
         onError?.(error);

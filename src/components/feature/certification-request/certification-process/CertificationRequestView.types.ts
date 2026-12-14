@@ -54,8 +54,10 @@ export interface Company {
   email: string;
   phoneNumber: string;
   address: string;
+  mainBranchAddress?: string;
   logoUrl: string;
   activityPlace: string;
+  activityType?: string;
   jawazNumber: string;
   companyOwnerNameDr: string;
   jawazExpiryDate: string;
@@ -95,6 +97,7 @@ export interface CertificationRequest {
   startDate: string;
   endDate: string;
   attachments: Attachment[];
+  attachmentCount?: number;
   company: Company;
   contactPerson?: ContactPerson;
   deadline?: string;

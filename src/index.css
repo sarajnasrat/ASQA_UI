@@ -168,11 +168,6 @@ html[lang="en"] .font-sans {
   animation: float 15s infinite ease-in-out;
 }
 
-/* ===== RTL paginator layout ===== */
-[dir="rtl"] .p-paginator {
-  direction: rtl;
-}
-
 [dir="rtl"] .p-dropdown-panel,
 [dir="rtl"] .p-overlaypanel {
   direction: rtl;
@@ -185,25 +180,9 @@ html[lang="en"] .font-sans {
   text-align: left;
 }
 
-/* Center container if needed */
-[dir="rtl"] .p-paginator .p-paginator-pages {
-  direction: ltr;   /* keep numbers order correct */
-}
-
-/* ===== Flip only arrows in RTL ===== */
-[dir="rtl"] .p-paginator .p-paginator-prev .p-icon,
-[dir="rtl"] .p-paginator .p-paginator-next .p-icon,
-[dir="rtl"] .p-paginator .p-paginator-first .p-icon,
-[dir="rtl"] .p-paginator .p-paginator-last .p-icon {
-  transform: rotate(180deg);
-}
-
-/* ===== IMPORTANT: reset for LTR ===== */
-[dir="ltr"] .p-paginator .p-paginator-prev .p-icon,
-[dir="ltr"] .p-paginator .p-paginator-next .p-icon,
-[dir="ltr"] .p-paginator .p-paginator-first .p-icon,
-[dir="ltr"] .p-paginator .p-paginator-last .p-icon {
-  transform: none !important;
+/* PrimeReact's paginator arrows point in the LTR direction by default. */
+.p-paginator:dir(rtl) :is(.p-paginator-first, .p-paginator-prev, .p-paginator-next, .p-paginator-last) .p-paginator-icon {
+  transform: scaleX(-1);
 }
 
 :focus-visible {

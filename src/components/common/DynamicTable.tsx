@@ -2,6 +2,7 @@ import React from "react";
 import { DataTable } from "primereact/datatable";
 import { Column } from "primereact/column";
 import { Card } from "primereact/card";
+import { useTranslation } from "react-i18next";
 
 interface ColumnConfig {
   field?: string;
@@ -41,9 +42,10 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
   onPage,
   globalFilter,
   emptyMessage = "No data found",
-  currentPageReportTemplate = "Showing {first} to {last} of {totalRecords} records",
+  currentPageReportTemplate,
   rowsPerPageOptions = [5, 10, 25, 50],
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="pl-5 pr-5 md:pb-6 max-w-8xl mx-auto">
       <Card className="dynamic-table-card">
@@ -68,7 +70,7 @@ export const DynamicTable: React.FC<DynamicTableProps> = ({
           header={header}
           paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink RowsPerPageDropdown CurrentPageReport"
           rowsPerPageOptions={rowsPerPageOptions}
-          currentPageReportTemplate={currentPageReportTemplate}
+          currentPageReportTemplate={currentPageReportTemplate ?? t("pagination.pageReport")}
           globalFilter={globalFilter}
           dataKey="id"
           size="small"

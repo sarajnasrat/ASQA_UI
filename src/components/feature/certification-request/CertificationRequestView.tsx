@@ -1,5 +1,6 @@
 // components/feature/certification/CertificationRequestView.tsx
 import React, { useState, useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { API_ORIGIN } from "../../../config/api";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { Dialog } from "primereact/dialog";
@@ -160,6 +161,16 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
   const [activeTab, setActiveTab] = useState<
     "details" | "company" | "documents"
   >("details");
+  const [sectionVersion, setSectionVersion] = useState(0);
+  const [sectionResult, setSectionResult] = useState<{
+    key: string;
+    data?: CertificationRequest;
+  }>();
+  const sectionKey = `${id}:${activeTab}:${i18n.language}:${sectionVersion}`;
+  const currentSection = sectionResult?.key === sectionKey ? sectionResult : undefined;
+  const companyRequest = activeTab === "company" ? currentSection?.data : undefined;
+  const [pdfRequest, setPdfRequest] = useState<CertificationRequest | null>(null);
+  const downloadingPdf = useRef(false);
   const [committees, setCommittees] = useState<any[]>([]);
   const [loadingCommittees, setLoadingCommittees] = useState(false);
   const [calendarType, setCalendarType] = useState<
@@ -230,12 +241,30 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
       : managementMode ? REQUEST_MANAGEMENT_PATH : getFallbackListUrl(request?.requestStatus);
 
   useEffect(() => {
+    setActiveTab("details");
     if (id) {
       loadRequestDetail();
     }
   }, [id]);
 
   useEffect(() => {
+    if (activeTab === "details" || !id || request?.id !== Number(id)) return;
+    const controller = new AbortController();
+    const section = activeTab === "company" ? "COMPANY" : "ATTACHMENTS";
+    const loadSection = async () => {
+      try {
+        const response = await CertificationRequestService.getViewSection(Number(id), section, controller.signal);
+        if (!controller.signal.aborted) setSectionResult({ key: sectionKey, data: response.data.data });
+      } catch {
+        if (!controller.signal.aborted) setSectionResult({ key: sectionKey });
+      }
+    };
+    void loadSection();
+    return () => controller.abort();
+  }, [activeTab, id, request?.id, sectionKey]);
+
+  useEffect(() => {
+    if (pendingStatus !== "INSPECTION_IN_PROGRESS" || !statusDialogVisible) return;
     const loadCommittees = async () => {
       try {
         setLoadingCommittees(true);
@@ -254,9 +283,10 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
     };
 
     loadCommittees();
-  }, []);
+  }, [pendingStatus, statusDialogVisible]);
 
   useEffect(() => {
+    if (pendingStatus !== "STANDARDS_PROVIDED" || !statusDialogVisible) return;
     const loadStandardAttachments = async () => {
       try {
         setLoadingStandardAttachments(true);
@@ -280,7 +310,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
     };
 
     loadStandardAttachments();
-  }, []);
+  }, [pendingStatus, statusDialogVisible]);
 
   const loadRequestDetail = async () => {
     setLoading(true);
@@ -290,7 +320,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
     };
 
     const response = await handleApi(
-      () => CertificationRequestService.getById(parseInt(id!)),
+      () => CertificationRequestService.getViewSection(Number(id), "DETAILS"),
       showSuccess,
       showError,
       t,
@@ -311,16 +341,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
         return;
       }
       setRequest(loadedRequest);
-      try {
-        const paymentResponse = await CertificationRequestService.getPaymentDetails(loadedRequest.id);
-        const paymentPayload = paymentResponse?.data?.data ?? paymentResponse?.data;
-        const latestPayment = Array.isArray(paymentPayload)
-          ? paymentPayload[paymentPayload.length - 1]
-          : paymentPayload;
-        setPaymentDetails(latestPayment || null);
-      } catch {
-        setPaymentDetails(null);
-      }
       setTracker(loadedRequest.trackers || []);
       setRequestPrinted(false);
     }
@@ -328,9 +348,12 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
   };
 
   const handleDownloadPdf = async () => {
+    if (!request || downloadingPdf.current) return;
+    downloadingPdf.current = true;
     try {
+      const response = await CertificationRequestService.getViewSection(request.id, "PDF");
+      flushSync(() => setPdfRequest(response.data.data));
       await pdfExportRef.current?.downloadPdf();
-      showToast("success", t("common.success"), t("common.download"));
     } catch (error) {
       console.error("Error generating certification request PDF:", error);
       showToast(
@@ -338,6 +361,9 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
         t("common.error"),
         t("registration.errors.submitFailed"),
       );
+    } finally {
+      downloadingPdf.current = false;
+      setPdfRequest(null);
     }
   };
 
@@ -888,6 +914,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
 
   const openPaymentDialog = () => {
     if (!request) return;
+    setPaymentDetails(null);
     setUploadedBill(null);
     setTransactionId((request as any).transactionId || "");
     setPaymentDate(
@@ -897,6 +924,18 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
     );
     setPaymentDialogVisible(true);
   };
+
+  useEffect(() => {
+    if (!paymentDialogVisible || !id) return;
+    let active = true;
+    CertificationRequestService.getPaymentDetails(Number(id)).then((response) => {
+      const payments = response.data?.data ?? response.data;
+      if (active) setPaymentDetails(Array.isArray(payments) ? payments.at(-1) ?? null : payments);
+    }).catch(() => {
+      if (active) setPaymentDetails(null);
+    });
+    return () => { active = false; };
+  }, [paymentDialogVisible, id]);
 
   const closePaymentDialog = () => {
     setPaymentDialogVisible(false);
@@ -1200,11 +1239,11 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
 
   const getCompanyName = () => {
     const lang = localStorage.getItem("i18nextLng") || "en";
-    if (lang === "dr" && request?.company.companyNameDR)
+    if (lang === "dr" && request?.company?.companyNameDR)
       return request.company.companyNameDR;
-    if (lang === "ps" && request?.company.companyNamePS)
+    if (lang === "ps" && request?.company?.companyNamePS)
       return request.company.companyNamePS;
-    return request?.company.companyNameEN;
+    return request?.company?.companyNameEN;
   };
 
   const getCertificationTypeLabel = (type: string) => {
@@ -1539,15 +1578,10 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
 
   const getAboutCompany = () => {
     const lang = localStorage.getItem("i18nextLng") || "en";
-    if (lang === "dr" && request?.company.aboutCompanyDr)
-      return request.company.aboutCompanyDr;
-    if (lang === "ps" && request?.company.aboutCompanyPs)
-      return request.company.aboutCompanyPs;
-    return request?.company.aboutCompanyEn;
-  };
-
-  const getContactPerson = () => {
-    return request?.contactPerson || request?.company?.contactPerson;
+    const company = companyRequest?.company;
+    if (lang === "dr" && company?.aboutCompanyDr) return company.aboutCompanyDr;
+    if (lang === "ps" && company?.aboutCompanyPs) return company.aboutCompanyPs;
+    return company?.aboutCompanyEn;
   };
 
   const getAddressTypeLabel = (addressType: string) => {
@@ -1594,11 +1628,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
   }
 
   const statusConfig = getStatusConfig(request.requestStatus);
-  const hasAttachments =
-    (request.attachments?.length || 0) +
-      (request.company?.attachments?.length || 0) >
-    0;
-  const contactPerson = getContactPerson();
   const isRejectDialog = pendingStatus === "REJECTED";
   const isUnderReviewDecisionDialog =
     request?.requestStatus === "UNDER_REVIEW" &&
@@ -2180,7 +2209,6 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
           managementMode={managementMode}
           getStatusButtonLabel={getStatusButtonLabel}
           getCertificationTypeLabel={getCertificationTypeLabel}
-          onBack={() => navigate(-1)}
           onStatusAction={confirmStatusUpdate}
           onDownloadPdf={handleDownloadPdf}
           onPrintBill={() => printBill(request)}
@@ -2200,7 +2228,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
           t={t}
         />
 
-        <InternationalWorkflowPanel
+        {request.certificationScope === "INTERNATIONAL" && <InternationalWorkflowPanel
           request={request}
           onChanged={loadRequestDetail}
           showToast={showToast}
@@ -2217,15 +2245,12 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
             setInternationalInspectionPaymentDialogVisible(false);
             navigate(managementMode ? listUrl : "/international-inspection-payment");
           }}
-        />
+        />}
 
         <CertificationRequestViewTabs
           activeTab={activeTab}
           setActiveTab={setActiveTab}
-          hasAttachments={
-            (request.attachments?.length || 0) +
-            (request.company?.attachments?.length || 0)
-          }
+          hasAttachments={request.attachmentCount ?? 0}
           t={t}
         />
 
@@ -2243,14 +2268,13 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
             formatDate={formatDate}
             getRequestTypeLabel={getRequestTypeLabel}
             getCertificationTypeLabel={getCertificationTypeLabel}
-            hasAttachments={hasAttachments}
             t={t}
           />
         )}
 
-        {activeTab === "company" && request.company && (
+        {activeTab === "company" && companyRequest?.company && (
           <CertificationRequestViewCompany
-            request={request}
+            request={companyRequest}
             getCompanyName={getCompanyName}
             getAboutCompany={getAboutCompany}
             getAddressTypeLabel={getAddressTypeLabel}
@@ -2259,36 +2283,55 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
             expandedSections={{
               contactPersonDetails: expandedSections.contactPersonDetails,
             }}
-            contactPerson={contactPerson}
+            contactPerson={companyRequest.contactPerson}
             apiBaseUrl={API_BASE_URL}
             t={t}
           />
         )}
 
-        {activeTab === "documents" && (
+        {activeTab === "documents" && currentSection?.data && (
           <CertificationRequestViewDocuments
-            request={request}
+            request={currentSection.data}
             formatFileSize={formatFileSize}
             apiBaseUrl={API_BASE_URL}
             t={t}
-            onDeleted={loadRequestDetail}
+            onDeleted={() => {
+              setSectionVersion((version) => version + 1);
+              setRequest((current) => current?.id === request.id
+                ? { ...current, attachmentCount: Math.max(0, (current.attachmentCount ?? 0) - 1) }
+                : current);
+            }}
           />
         )}
-        <CompanyPdfExport
+        {activeTab !== "details" && !currentSection?.data && (
+          currentSection ? (
+            <div role="alert" className="rounded-xl bg-white p-6">
+              <p>{t("certificationRequest.loadFailed")}</p>
+              <button type="button" className="mt-2 text-blue-700 underline" onClick={() => setSectionVersion((version) => version + 1)}>
+                {t("common.refresh")}
+              </button>
+            </div>
+          ) : <div role="status" className="rounded-xl bg-white p-6">{t("common.loading")}</div>
+        )}
+        {activeTab === "company" && companyRequest && !companyRequest.company &&
+          <div className="rounded-xl bg-white p-6">{t("common.notSpecified")}</div>}
+        {pdfRequest && <CompanyPdfExport
           ref={pdfExportRef}
-          company={request?.company}
-          contactPersons={contactPerson ? [contactPerson] : []}
-          certificationRequests={request?.id ? [request] : []}
+          company={pdfRequest.company}
+          contactPersons={pdfRequest.contactPerson ? [pdfRequest.contactPerson] : []}
+          certificationRequests={[pdfRequest]}
           certifications={[]}
           assetUrl={(path?: string) => {
             if (!path) return "";
             if (path.startsWith("http")) return path;
             return `${API_ORIGIN}${path}`;
           }}
-          filename={`certification-request-${request?.id || "export"}.pdf`}
+          filename={`certification-request-${pdfRequest.id}.pdf`}
           authorityLogoSrc={`${window.location.origin}/asqanew.png`}
           fallbackLogoSrc={`${window.location.origin}/MOLSA-LOGO.png`}
-        />
+          onSuccess={() => showToast("success", t("common.success"), t("common.download"))}
+          onError={() => showToast("error", t("common.error"), t("registration.errors.submitFailed"))}
+        />}
       </div>
     </div>
   );

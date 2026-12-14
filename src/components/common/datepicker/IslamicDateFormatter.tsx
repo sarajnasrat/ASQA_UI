@@ -108,7 +108,11 @@ export class IslamicDateFormatter {
       ...(includeWeekday ? { weekday: "long" } : {}), day: "numeric", month: "long", year: "numeric",
     }).formatToParts(normalized);
     const monthNumber = Number(this.buildFormatter("en-US-u-ca-persian", { month: "numeric" }).format(normalized));
-    return parts.map((part) => part.type === "month" ? this.AFGHAN_MONTHS[monthNumber - 1] || part.value : part.value).join("");
+    const dateText = parts.map((part) =>
+      part.type === "month" ? this.AFGHAN_MONTHS[monthNumber - 1] || part.value : part.value,
+    ).join("");
+    // Isolate the RTL date so its day and year stay in place beside LTR text or a time.
+    return `\u2067${dateText}\u2069`;
   }
 
   /**

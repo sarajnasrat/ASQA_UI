@@ -46,14 +46,11 @@ function InternationalRequestActions({ row, menuPath }: { row: RequestRow; menuP
     state: { originPath: menuPath, activeSidebarPath: menuPath },
   });
 
-  if (row.requestStatus !== "SUBMITTED" && row.requestStatus !== "UNDER_REVIEW") {
-    return <Button icon="pi pi-eye" label={t("internationalRequest.view")} text onClick={view} />;
-  }
-
+  const isEditableStage = row.requestStatus === "SUBMITTED" || row.requestStatus === "UNDER_REVIEW";
   const items: MenuItem[] = [
     { label: t("common.view"), icon: "pi pi-eye", command: view },
   ];
-  if (hasPermission("UPDATE_CERTIFICATIONREQUEST")) {
+  if (isEditableStage && hasPermission("UPDATE_CERTIFICATIONREQUEST")) {
     items.push({
       label: t("common.edit"),
       icon: "pi pi-pencil",

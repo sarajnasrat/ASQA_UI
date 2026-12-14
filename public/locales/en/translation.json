@@ -1,4 +1,5 @@
 {
+  "pagination": { "pageReport": "Showing {first} to {last} of {totalRecords} records" },
   "timePeriod": { "AM": "AM", "PM": "PM" },
   "staffRegistration": { "register": "Register request", "title": "In-Person Request Registration", "openRequest": "Open request" },
   "contactDirectory": {
@@ -2427,6 +2428,7 @@
     },
     "resetPassword": {
       "title": "Reset User Password",
+      "requirements": "Password must be at least 8 characters with letters and numbers",
       "action": "Reset Password",
       "button": "Reset Password",
       "passwordTooShort": "Password must be at least 6 characters",
@@ -2816,6 +2818,11 @@
     "updated": "Role updated successfully."
   },
   "permissions": {
+    "ADD_PAYMENTPRICE": "Add Payment Price",
+    "DELETE_PAYMENTPRICE": "Delete Payment Price",
+    "UPDATE_PAYMENTPRICE": "Update Payment Price",
+    "VIEW_PAYMENTPRICE": "View Payment Prices",
+    "VIEW_TRACKING": "View Request Tracking",
     "ADD_USER": "Add User",
     "UPDATE_USER": "Update User",
     "DELETE_USER": "Delete User",

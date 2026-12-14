@@ -1,5 +1,5 @@
 import React from "react";
-import {  Clock, Tag, TrendingUp, ChevronUp, ChevronDown, CheckCircle } from "lucide-react";
+import { Clock, Tag, ChevronUp, ChevronDown, CheckCircle } from "lucide-react";
 import type { CertificationRequest, Tracker } from "./CertificationRequestView.types";
 
 type DetailsSection = "timeline" | "requestInfo" | "quickStats";
@@ -18,7 +18,6 @@ interface Props {
   formatDate: (dateString: string) => string;
   getRequestTypeLabel: (type: string) => string;
   getCertificationTypeLabel: (type: string) => string;
-  hasAttachments: boolean;
   t: any;
 }
 
@@ -31,7 +30,6 @@ const CertificationRequestViewDetails: React.FC<Props> = ({
   formatDate,
   getRequestTypeLabel,
   getCertificationTypeLabel,
-  hasAttachments,
   t,
 }) => {
   return (
@@ -199,7 +197,7 @@ const CertificationRequestViewDetails: React.FC<Props> = ({
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">{t("certificationRequest.labels.totalDocuments")}</span>
                   <span className="font-semibold text-gray-900">
-                    {hasAttachments ? (request.attachments?.length || 0) + (request.company?.attachments?.length || 0) : 0}
+                    {request.attachmentCount ?? 0}
                   </span>
                 </div>
                 <div className="flex justify-between items-center">

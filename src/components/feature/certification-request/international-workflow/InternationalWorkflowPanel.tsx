@@ -89,8 +89,8 @@ export default function InternationalWorkflowPanel({
   }, [request.id]);
 
   useEffect(() => {
-    void loadContract();
-  }, [loadContract]);
+    if (contractDialogVisible) void loadContract();
+  }, [contractDialogVisible, loadContract]);
 
   const saveContract = async (complete: boolean) => {
     if (!contractNumber.trim() || !startDate || !endDate) {

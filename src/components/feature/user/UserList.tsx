@@ -691,7 +691,7 @@ export const UserList = () => {
           <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
             <p className="flex items-center gap-2 text-xs font-medium text-blue-700">
               <i className="pi pi-shield text-blue-500" />
-              Password must be at least 8 characters with letters and numbers
+              {t("user.resetPassword.requirements")}
             </p>
           </div>
         </div>

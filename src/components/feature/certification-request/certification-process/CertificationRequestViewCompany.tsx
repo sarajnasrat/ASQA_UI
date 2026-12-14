@@ -7,8 +7,6 @@ import {
   Briefcase,
   FileText,
   Tag,
-  Shield,
-  TrendingUp,
   User,
   ChevronUp,
   ChevronDown,
@@ -17,7 +15,6 @@ import {
   Building,
   Map,
   ChevronRight,
-  CheckCircle,
 } from "lucide-react";
 import type {
   CertificationRequest,

@@ -63,6 +63,13 @@ export const CertificationRequestService = {
     });
   },
 
+  getViewSection(id: number, section: "DETAILS" | "COMPANY" | "ATTACHMENTS" | "PDF", signal?: AbortSignal) {
+    return httpClient.get(`${BASE_URL}/${id}/view/${section}`, {
+      headers: { "Accept-Language": i18n.language || "en" },
+      signal,
+    });
+  },
+
   getRequestTracker(id: string) {
     return httpClient.get(`${BASE_URL}/${id}/tracker`);
   },

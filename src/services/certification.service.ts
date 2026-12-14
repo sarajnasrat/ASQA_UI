@@ -33,6 +33,14 @@ const CertificationService = {
     return httpClient.get(`${CERTIFICATION_BASE}/request/${requestId}/details`);
   },
 
+  getViewSection(
+    requestId: number,
+    section: "DETAILS" | "COMPANY" | "DOCUMENTS" | "PAYMENTS" | "SUPERVISION" | "PDF",
+    signal?: AbortSignal,
+  ) {
+    return httpClient.get(`${CERTIFICATION_BASE}/request/${requestId}/view/${section}`, { signal });
+  },
+
   // =============================
   // Delete Certification
   // =============================
