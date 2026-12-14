@@ -82,6 +82,15 @@ export const CertificationRequestService = {
   },
 
   // ✅ Update
+  editRegistered(id: number, data: {
+    requestType: string;
+    certificationType: string;
+    certificationScope: string;
+    expectedStatus: string;
+  }) {
+    return httpClient.put(`${BASE_URL}/${id}/staff-edit`, data);
+  },
+
   update(id: number, data: any) {
     return httpClient.put(`${BASE_URL}/${id}`, data);
   },

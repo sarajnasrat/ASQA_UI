@@ -2,6 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Toast } from "primereact/toast";
 import { Button } from "primereact/button";
+import { TieredMenu } from "primereact/tieredmenu";
+import type { MenuItem } from "primereact/menuitem";
+import { useAuth } from "../../../context/AuthContext";
+import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
 import CertificationRequestService from "../../../services/CertificationReques.service";
 import CertificationRequestBreadcrumb from "../certification-request/CertificationRequestBreadcrumb";
 import { DynamicTable } from "../../common/DynamicTable";
@@ -33,9 +37,48 @@ type RequestRow = {
   company?: { companyNameEN?: string; companyNameDR?: string; companyNamePS?: string };
 };
 
+function InternationalRequestActions({ row, menuPath }: { row: RequestRow; menuPath: string }) {
+  const { t } = useTranslation();
+  const { hasPermission } = useAuth();
+  const navigate = useNavigate();
+  const menu = useRef<TieredMenu>(null);
+  const view = () => navigate(`/international-certification-request/view/${row.id}`, {
+    state: { originPath: menuPath, activeSidebarPath: menuPath },
+  });
+
+  if (row.requestStatus !== "SUBMITTED" && row.requestStatus !== "UNDER_REVIEW") {
+    return <Button icon="pi pi-eye" label={t("internationalRequest.view")} text onClick={view} />;
+  }
+
+  const items: MenuItem[] = [
+    { label: t("common.view"), icon: "pi pi-eye", command: view },
+  ];
+  if (hasPermission("UPDATE_CERTIFICATIONREQUEST")) {
+    items.push({
+      label: t("common.edit"),
+      icon: "pi pi-pencil",
+      command: () => navigate(`${STAFF_REGISTRATION_PATH}?edit=${row.id}`, {
+        state: { originPath: menuPath },
+      }),
+    });
+  }
+
+  return (
+    <div className="flex justify-center">
+      <TieredMenu model={items} popup ref={menu} />
+      <Button
+        icon="pi pi-ellipsis-v"
+        aria-label={t("internationalRequest.columns.action")}
+        text
+        rounded
+        onClick={(event) => menu.current?.toggle(event)}
+      />
+    </div>
+  );
+}
+
 export default function InternationalRequestList({ title, statuses, menuPath }: Props) {
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
   const toast = useRef<Toast>(null);
   const [data, setData] = useState<RequestRow[]>([]);
   const [loading, setLoading] = useState(false);
@@ -77,23 +120,30 @@ export default function InternationalRequestList({ title, statuses, menuPath }: 
   const columns = [
     { field: "serialNumber", header: t("internationalRequest.columns.serialNumber") },
     { field: "trackingNumber", header: t("internationalRequest.columns.trackingNumber") },
-    { field: "requestType", header: t("internationalRequest.columns.requestType") },
-    { field: "certificationType", header: t("internationalRequest.columns.certificationType") },
+    {
+      field: "requestType",
+      header: t("internationalRequest.columns.requestType"),
+      body: (row: RequestRow) => row.requestType
+        ? t(`certificationRequest.typeOptions.${row.requestType}`, {
+          defaultValue: row.requestType.replaceAll("_", " "),
+        })
+        : "-",
+    },
+    {
+      field: "certificationType",
+      header: t("internationalRequest.columns.certificationType"),
+      body: (row: RequestRow) => row.certificationType
+        ? t(`certificationRequest.certificationTypeOptions.${row.certificationType}`, {
+          defaultValue: row.certificationType.replaceAll("_", " "),
+        })
+        : "-",
+    },
     { header: t("internationalRequest.columns.company"), body: companyName },
     { field: "requestStatus", header: t("internationalRequest.columns.status"), body: (row: RequestRow) => t(`internationalRequest.statuses.${row.requestStatus}`, row.requestStatus.replaceAll("_", " ")) },
     { field: "createdDate", header: t("internationalRequest.columns.createdDate"), body: (row: RequestRow) => row.createdDate ? IslamicDateFormatter.formatQamari(row.createdDate, true) : "-" },
     {
       header: t("internationalRequest.columns.action"),
-      body: (row: RequestRow) => (
-        <Button
-          icon="pi pi-eye"
-          label={t("internationalRequest.view")}
-          text
-          onClick={() => navigate(`/international-certification-request/view/${row.id}`, {
-            state: { originPath: menuPath, activeSidebarPath: menuPath },
-          })}
-        />
-      ),
+      body: (row: RequestRow) => <InternationalRequestActions row={row} menuPath={menuPath} />,
     },
   ];
 

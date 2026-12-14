@@ -71,6 +71,14 @@ export const AttachmentService = {
     });
   },
 
+  deleteCompanyDocument(requestId: number, id: number) {
+    return httpClient.delete(`${BASE_URL}/staff-edit/${requestId}/company-document/${id}`);
+  },
+
+  deleteRequestAttachment(requestId: number, id: number) {
+    return httpClient.delete(`${BASE_URL}/request/${requestId}/${id}`);
+  },
+
   delete(id: number) {
     return httpClient.delete(`${BASE_URL}/${id}`);
   },

@@ -9,7 +9,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import CertificationRequestService from "../../../services/CertificationReques.service";
 import { DynamicTable } from "../../common/DynamicTable";
-import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
+import { REQUEST_MANAGEMENT_PATH, STAFF_REGISTRATION_PATH, requestManagementViewPath } from "../../../routes/staffRegistration";
 
 type RequestRow = {
   id: number;
@@ -72,6 +72,13 @@ const ManageCertificationRequest = () => {
     { field: "trackingNumber", header: t("certificationRequest.labels.trackingNumber") },
     { header: t("company.labels.companyName"), body: (row: RequestRow) => companyName(row) || "-" },
     {
+      field: "certificationScope",
+      header: t("certificationRequest.labels.certificationScope"),
+      body: (row: RequestRow) => row.certificationScope
+        ? t(`certification.scopeOptions.${row.certificationScope}`)
+        : "-",
+    },
+    {
       field: "requestStatus",
       header: t("certificationRequest.labels.requestStatus"),
       body: (row: RequestRow) => row.requestStatus ? <Tag value={t(`certificationRequest.statusOptions.${row.requestStatus}`)} /> : "-",
@@ -79,7 +86,17 @@ const ManageCertificationRequest = () => {
     {
       header: t("common.action"),
       body: (row: RequestRow) => (
-        <Button label={t("common.view")} icon="pi pi-sliders-h" size="small" onClick={() => navigate(`/certification-request/manage/view/${row.id}`)} />
+        <Button
+          label={t("common.view")}
+          icon="pi pi-sliders-h"
+          size="small"
+          onClick={() => navigate(requestManagementViewPath(row.id, row.certificationScope), {
+            state: {
+              originPath: `${REQUEST_MANAGEMENT_PATH}?${params.toString()}`,
+              activeSidebarPath: REQUEST_MANAGEMENT_PATH,
+            },
+          })}
+        />
       ),
     },
   ];

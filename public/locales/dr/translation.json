@@ -1,4 +1,5 @@
 {
+  "timePeriod": { "AM": "صبح", "PM": "بعد از چاشت" },
   "staffRegistration": { "register": "ثبت درخواست", "title": "ثبت درخواست های حضوری", "openRequest": "باز کردن درخواست" },
   "contactDirectory": {
     "title": "فهرست تماس‌ها",
@@ -1587,6 +1588,7 @@
     "selected_file": "فایل انتخاب شده",
     "saved_file": "فایل ذخیره شده",
     "saved_attachment": "ضمیمه ذخیره شده",
+    "confirmCompanyDocumentDelete": "آیا سند {{name}} را برای همیشه از این شرکت حذف می‌کنید؟ این کار بر تمام درخواست‌هایی که از این سند استفاده می‌کنند تأثیر می‌گذارد.",
     "previous_document_loaded": "سند قبلی بارگیری شد",
     "document_saved_successfully": "سند با موفقیت ذخیره شد",
     "update_attachment": "به‌روزرسانی ضمیمه",
@@ -2235,12 +2237,12 @@
     "contactPersonLoadFailed": "???????? ??????? ??? ???? ?????? ???",
     "countryLoadFailed": "???????? ?????? ?????? ???",
     "districtLoadFailed": "???????? ??????? ?? ?????? ???",
-    "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
+    "fillRequiredFields": "لطفاً تمام خانه‌های ضروری را تکمیل کنید.",
     "provinceLoadFailed": "???????? ?????? ?????? ???",
     "submitting": "در حال ارسال...",
     "validation": {
       "fileSize": "?????? ???? ????? ?? ?? ???? ???",
-      "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
+      "fillRequiredFields": "لطفاً تمام خانه‌های ضروری را تکمیل کنید.",
       "imageOnly": "??? ???? ?????? ???? ???"
     },
     "accessdenied": "دسترسی رد شد.",
@@ -4015,7 +4017,7 @@
     }
   },
   "certificationrequest": {
-    "duplicateunissuedtype": "یک درخواست تصدیق صادرنشده از این نوع برای این شرکت از قبل وجود دارد.",
+    "duplicateunissuedtype": "برای این شرکت از قبل یک درخواست تصدیق صادرنشده با همین نوع و محدوده وجود دارد.",
     "cannotdeleteafterprocessing": "پس از آغاز روند رسیدگی، درخواست تصدیق قابل حذف نیست.",
     "cannotupdateafterstart": "پس از آغاز روند رسیدگی، درخواست تصدیق قابل ویرایش نیست.",
     "created": "درخواست تصدیق با موفقیت ایجاد شد",
@@ -4025,7 +4027,8 @@
     "invalid": "درخواست تصدیق نامعتبر است.",
     "notfound": "درخواست تصدیق پیدا نشد",
     "scope": {
-      "required": "محدوده scope درخواست تصدیق الزامی است."
+      "required": "محدودهٔ تصدیق را انتخاب کنید.",
+      "mismatch": "محدودهٔ تصدیق و نوع اصلی باید یک محدوده را مشخص کنند."
     },
     "updated": "درخواست تصدیق با موفقیت به‌روزرسانی شد"
   },

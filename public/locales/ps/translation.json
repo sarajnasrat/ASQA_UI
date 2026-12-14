@@ -1,4 +1,5 @@
 {
+  "timePeriod": { "AM": "سهار", "PM": "له غرمې وروسته" },
   "staffRegistration": { "register": "غوښتنه ثبت کړئ", "title": "د حضوري غوښتنو ثبت", "openRequest": "غوښتنه پرانیزئ" },
   "contactDirectory": {
     "title": "د اړیکو لارښود",
@@ -1586,6 +1587,7 @@
     "selected_file": "غوره شوی فایل",
     "saved_file": "خوندي شوی فایل",
     "saved_attachment": "خوندي شوې ضمیمه",
+    "confirmCompanyDocumentDelete": "ایا غواړئ د دې شرکت {{name}} سند د تل لپاره ړنګ کړئ؟ دا کار پر ټولو هغو غوښتنلیکونو اغېز کوي چې دا سند کاروي.",
     "previous_document_loaded": "مخکینی سند بار شو",
     "document_saved_successfully": "سند په بریالیتوب سره خوندي شو",
     "update_attachment": "ضمیمه تازه کړئ",
@@ -2130,12 +2132,12 @@
     "contactPersonLoadFailed": "? ???? ??? ???????? ????? ????? ???",
     "countryLoadFailed": "? ???????? ????? ????? ???",
     "districtLoadFailed": "? ???????? ????? ????? ???",
-    "fillRequiredFields": "??????? ???? ??? ???? ?????? ?? ???",
+    "fillRequiredFields": "مهرباني وکړئ ټول اړین معلومات بشپړ کړئ.",
     "provinceLoadFailed": "? ???????? ????? ????? ???",
     "submitting": "د سپارلو په حال کې...",
     "validation": {
       "fileSize": "? ???? ?????? ?? ????? ????? ??",
-      "fillRequiredFields": "??????? ???? ??? ???? ?????? ?? ???",
+      "fillRequiredFields": "مهرباني وکړئ ټول اړین معلومات بشپړ کړئ.",
       "imageOnly": "????? ??????? ???? ????? ???"
     },
     "current": "فعلی",
@@ -4009,7 +4011,7 @@
     }
   },
   "certificationrequest": {
-    "duplicateunissuedtype": "د دې شرکت لپاره د همدې ډول یوه نه‌صادره شوې د تصدیق غوښتنه له مخکې شته.",
+    "duplicateunissuedtype": "د دې شرکت لپاره د همدې ډول او ساحې یوه نه‌صادره شوې د تصدیق غوښتنه له مخکې شته.",
     "cannotdeleteafterprocessing": "د تصدیق غوښتنه د پروسس له پیل وروسته نه شي حذف کېدای.",
     "cannotupdateafterstart": "د تصدیق غوښتنه د پروسس له پیل وروسته نه شي سمېدای.",
     "created": "د تصدیق غوښتنه په بریالیتوب سره جوړ شو",
@@ -4019,7 +4021,8 @@
     "invalid": "د تصدیق غوښتنه ناسمه ده.",
     "notfound": "د تصدیق غوښتنه ونه موندل شو",
     "scope": {
-      "required": "د scope د تصدیق غوښتنه ساحه اړین دی."
+      "required": "د تصدیق ساحه وټاکئ.",
+      "mismatch": "د تصدیق ساحه او اصلي ډول باید یوه ساحه وښيي."
     },
     "updated": "د تصدیق غوښتنه په بریالیتوب سره تازه شو"
   },

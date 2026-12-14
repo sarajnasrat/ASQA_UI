@@ -71,9 +71,10 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
   const [renewalCompanyData, setRenewalCompanyData] = useState<any>(null);
   const [isCompanyRegistered, setIsCompanyRegistered] = useState(false);
 
-  const requiresJawazNumber =
+  const { localDraft, sessionDraft, staff, edit } = useRegistrationStorage();
+  const requiresJawazNumber = !edit && (
     formData.requestType === "RENEWAL" ||
-    (formData.requestType === "NEW" && isCompanyRegistered);
+    (formData.requestType === "NEW" && isCompanyRegistered));
 
   const { showError, showSuccess } = useToast();
   const [internalIsSubmitting, setInternalIsSubmitting] = useState(false);
@@ -81,7 +82,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { localDraft, sessionDraft, staff } = useRegistrationStorage();
+
 
   const isSubmitting =
     externalIsSubmitting !== undefined
@@ -398,7 +399,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
     const savedDraft = localDraft.getItem(STORAGE_KEY);
     const draft = savedDraft ? JSON.parse(savedDraft) : null;
 
-    const requestId = draft?.id || 0;
+    const requestId = edit?.id ?? draft?.id ?? 0;
 
     if (requiresJawazNumber && !requestId) {
       const validation = await handleApi(
@@ -415,7 +416,14 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
 
     if (requestId) {
       const response = await handleApi(
-        () => CertificationRequestService.update(draft.id, requestData),
+        () => edit
+          ? CertificationRequestService.editRegistered(edit.id, {
+              requestType: requestData.requestType,
+              certificationType: actualCertificationType,
+              certificationScope: requestData.certificationScope,
+              expectedStatus: edit.status,
+            })
+          : CertificationRequestService.update(draft.id, requestData),
         showSuccess,
         showError,
         t,
@@ -611,7 +619,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
               </div>
             )}
 
-            {formData.requestType === "RENEWAL" && (
+            {!edit && formData.requestType === "RENEWAL" && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   {t("company.labels.jawazNumber")}{" "}
@@ -673,7 +681,7 @@ const CertificationTypeSelection: React.FC<CertificationTypeSelectionProps> = ({
         </div>
       )}
 
-      {formData.certificationType && formData.requestType === "NEW" && (
+      {!edit && formData.certificationType && formData.requestType === "NEW" && (
         <>
           <fieldset className="rounded-xl border border-gray-200 p-5">
             <legend className="px-1 text-sm font-medium text-gray-700">

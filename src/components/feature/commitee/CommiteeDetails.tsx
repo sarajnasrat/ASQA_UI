@@ -316,24 +316,11 @@ export const CommiteeDetails = () => {
     }
   };
 
-  // Map certification type to readable text
   const getCertificationTypeText = (type: string) => {
-    switch (type?.toUpperCase()) {
-      case "DOMESTIC_QUALITY_CERTIFICATION":
-        return t(
-          "certificationRequest.certificationTypeOptions.DOMESTIC_QUALITY_CERTIFICATION",
-        );
-      case "INTERNATIONAL_QUALITY_CERTIFICATION":
-        return t(
-          "certificationRequest.certificationTypeOptions.INTERNATIONAL_QUALITY_CERTIFICATION",
-        );
-      case "STANDARD_MARK_CERTIFICATION":
-        return t(
-          "certificationRequest.certificationTypeOptions.STANDARD_MARK_CERTIFICATION",
-        );
-      default:
-        return type;
-    }
+    if (!type) return "-";
+    return t(`certificationRequest.certificationTypeOptions.${type.toUpperCase()}`, {
+      defaultValue: type.replaceAll("_", " "),
+    });
   };
 
   // Map member role to translation key with badges

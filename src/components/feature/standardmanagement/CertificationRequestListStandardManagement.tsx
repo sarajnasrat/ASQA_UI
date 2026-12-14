@@ -1,10 +1,12 @@
+import { useAuth } from "../../../context/AuthContext";
+import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
 import { Toast } from "primereact/toast";
 import { Button } from "primereact/button";
-import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { ConfirmDialog } from "primereact/confirmdialog";
 import { TieredMenu } from "primereact/tieredmenu";
 
 import CertificationRequestService from "../../../services/CertificationReques.service";
@@ -16,13 +18,13 @@ import type { MenuItem } from "primereact/menuitem";
 import StatusTabMenu from "../../common/StatusTabMenu";
 import i18n from "../../../i18n/i18n";
 import { Download, Eye, File } from "lucide-react";
-import { CertificationRequestUpdate } from "../certification-request/CertificationRequestUpdate";
 import ExcelExport from "../../common/ExcelExport";
 import { IslamicDateFormatter } from "../../common/datepicker/IslamicDateFormatter";
 
 export const CertificationRequestListStandardManagement = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { withPermission } = useAuth();
   const toast = useRef<Toast>(null);
 
   // ================= DATA STATE =================
@@ -36,15 +38,12 @@ export const CertificationRequestListStandardManagement = () => {
   // ================= STATUS STATE =================
   const [status, setStatus] = useState<string>("UNDER_REVIEW");
   const [activeIndex, setActiveIndex] = useState(0);
-  // ================= UPDATE MODAL =================
-  const [updateVisible, setUpdateVisible] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   // ================= TAB ITEMS =================
   const statusTabs: StatusTabItem[] = [
     {
       label: t("certificationRequest.statusOptions.STANDARDS_REQUIRED"),
-      value: "STANDARDS_REQUIRED",
+      value: "UNDER_REVIEW",
       icon: "pi pi-exclamation-circle",
     },
   ];
@@ -59,6 +58,7 @@ export const CertificationRequestListStandardManagement = () => {
         first / rows,
         rows,
         "id,desc",
+        null, // Include both national and international requests.
       );
 
       setData(res.data.data);
@@ -95,6 +95,11 @@ export const CertificationRequestListStandardManagement = () => {
             },
           }),
       },
+      ...(rowData.requestStatus === "UNDER_REVIEW" ? withPermission("UPDATE_CERTIFICATIONREQUEST", {
+        label: t("common.edit"),
+        icon: "pi pi-pencil",
+        command: () => navigate(`${STAFF_REGISTRATION_PATH}?edit=${rowData.id}`),
+      }) : []),
     ];
 
     return (
@@ -328,6 +333,7 @@ export const CertificationRequestListStandardManagement = () => {
                 first / rows,
                 rows,
                 "id,desc",
+                null, // Include both national and international requests.
               );
 
             return res.data.data;
@@ -372,13 +378,6 @@ export const CertificationRequestListStandardManagement = () => {
           setFirst(e.first);
           setRows(e.rows);
         }}
-      />
-      <CertificationRequestUpdate
-        requestId={selectedId}
-        currentStatus={status}
-        visible={updateVisible}
-        onHide={() => setUpdateVisible(false)}
-        onSuccess={loadData}
       />
     </>
   );

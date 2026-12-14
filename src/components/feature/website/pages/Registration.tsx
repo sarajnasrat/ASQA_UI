@@ -1,5 +1,6 @@
 // pages/Registration.tsx
 import { API_ORIGIN } from "../../../../config/api";
+import { IslamicDateFormatter } from "../../../common/datepicker/IslamicDateFormatter";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Toast } from "primereact/toast";
@@ -30,8 +31,8 @@ import CertificationRequestService from "../../../../services/CertificationReque
 import { useTranslation } from "react-i18next";
 import CertificationTypeSelection from "./CertificationTypeSelection";
 import CertificationEntrySelection from "./CertificationEntrySelection";
-import { useRegistrationStorage } from "./registrationStorage";
-import { REQUEST_MANAGEMENT_PATH } from "../../../../routes/staffRegistration";
+import { createEditStorage, EditStorageContext, StaffCertificationTypeContext, useRegistrationStorage } from "./registrationStorage";
+import { REQUEST_MANAGEMENT_PATH, requestManagementViewPath } from "../../../../routes/staffRegistration";
 
 interface LocationState {
   certificationMainType?: string;
@@ -83,27 +84,117 @@ const clearRegistrationStorage = ({ localDraft, sessionDraft, staff }: ReturnTyp
   });
 };
 
-const Registration = () => {
-  const [wizardVersion, setWizardVersion] = useState(0);
+const EditRegistration = ({ id }: { id: number }) => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [storage, setStorage] = useState<ReturnType<typeof createEditStorage>>();
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      setFailed(true);
+      return;
+    }
+    CertificationRequestService.getById(id).then(({ data }) => {
+      if (!active) return;
+      const request = data?.data;
+      const company = request?.company;
+      if (request?.id !== id || !company?.id ||
+          !["SUBMITTED", "UNDER_REVIEW"].includes(request.requestStatus)) {
+        setFailed(true);
+        return;
+      }
+
+      const session = createEditStorage(id, request.requestStatus);
+      const { localDraft } = session;
+      const standard = request.certificationType === "STANDARD_MARK_CERTIFICATION";
+      localDraft.setItem("certificationDraft", JSON.stringify({
+        id,
+        selectedCertificationType: standard ? request.certificationType : "DOMESTIC_QUALITY_CERTIFICATION",
+        certificationType: request.certificationType,
+        domesticCategory: standard ? "" : request.certificationType,
+        certificationMainType: request.certificationScope,
+        requestType: request.requestType,
+      }));
+      localDraft.setItem("companyId", String(company.id));
+      if (request.contactPerson?.id) {
+        localDraft.setItem("contactPersonId", String(request.contactPerson.id));
+      }
+      // Registration manages one company document. Use the newest when there are several.
+      const documentId = Math.max(0, ...(company.attachments ?? []).map((a: { id: number }) => a.id));
+      if (documentId) localDraft.setItem(`company_${company.id}_attachment_id`, String(documentId));
+      setStorage(session);
+    }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [id]);
+
+  if (failed) return <div role="alert" className="p-6">
+    {t("certificationRequest.loadFailed")}
+    <button className="mx-4 underline" onClick={() => navigate(-1)}>{t("common.back")}</button>
+  </div>;
+  if (!storage) return <div role="status" className="p-6">{t("common.loading")}</div>;
   return (
-    <RegistrationWizard
-      key={wizardVersion}
-      onStartNew={() => setWizardVersion((version) => version + 1)}
-    />
+    <EditStorageContext.Provider value={storage}>
+      <RegistrationWizard onStartNew={() => navigate(-1)} />
+    </EditStorageContext.Provider>
   );
 };
 
-const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
+const Registration = () => {
+  const { t } = useTranslation();
+  const [wizardVersion, setWizardVersion] = useState(0);
+  const [staffCertificationType, setStaffCertificationType] = useState("");
+  const { staff } = useRegistrationStorage();
+  const { search } = useLocation();
+  const editId = new URLSearchParams(search).get("edit");
+  if (staff && editId !== null) return <EditRegistration key={editId} id={Number(editId)} />;
+  if (staff && !staffCertificationType) {
+    return (
+      <div className="min-h-screen bg-gray-50 pt-20">
+        <div className="container mx-auto max-w-8xl px-4 py-8">
+          <div className="mb-8">
+            <h1 className="mb-2 text-3xl font-bold text-gray-800">{t("staffRegistration.title")}</h1>
+            <p className="text-gray-600">{t("registration.subtitle")}</p>
+          </div>
+          <div className="mb-8 rounded-xl border border-blue-100 bg-blue-50 px-6 py-5 text-start">
+            <h2 className="text-2xl font-bold text-blue-900">
+              {t("certification.page.certificationType.certificationTypeLabel")}
+            </h2>
+            <p className="mt-2 text-blue-800">{t("registration.subtitle")}</p>
+          </div>
+          <CertificationEntrySelection embedded showHeading={false} onSelect={setStaffCertificationType} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <StaffCertificationTypeContext.Provider value={staffCertificationType}>
+      <RegistrationWizard
+        key={wizardVersion}
+        initialCertificationType={staffCertificationType}
+        onStartNew={() => {
+          setStaffCertificationType("");
+          setWizardVersion((version) => version + 1);
+        }}
+      />
+    </StaffCertificationTypeContext.Provider>
+  );
+};
+
+const RegistrationWizard = ({ onStartNew, initialCertificationType = "" }: {
+  onStartNew: () => void;
+  initialCertificationType?: string;
+}) => {
   const { t, i18n } = useTranslation();
   const registrationStorage = useRegistrationStorage();
-  const { localDraft, sessionDraft, staff } = registrationStorage;
-  const exitPath = staff ? REQUEST_MANAGEMENT_PATH : "/";
+  const { localDraft, sessionDraft, staff, edit } = registrationStorage;
   const pdfTemplateRef = useRef<HTMLDivElement>(null);
-  const [step, setStep] = useState<number>(1);
+  const [registrationStep, setRegistrationStep] = useState(1);
   const [companyId, setCompanyId] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [selectedCertificationType, setSelectedCertificationType] =
-    useState<string>("");
+    useState(initialCertificationType);
 
   const [showConfirmationModal, setShowConfirmationModal] =
     useState<boolean>(false);
@@ -122,6 +213,38 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { toast, showToast } = useAppToast();
+  let exitPath = staff ? REQUEST_MANAGEMENT_PATH : "/";
+  if (edit) {
+    const submitted = edit.status === "SUBMITTED";
+    if (certificationInfo?.mainType === "INTERNATIONAL") {
+      if (submitted && location.state?.originPath === "/international-requst-management") {
+        exitPath = "/international-requst-management";
+      } else {
+        exitPath = submitted ? "/international-certification-request" : "/international-under-review-request";
+      }
+    } else {
+      exitPath = submitted ? "/certification-request" : "/standard-management";
+    }
+  }
+
+  // Keep only the edit position in the URL. Request data is fetched again on reload.
+  const editStep = Number(new URLSearchParams(location.search).get("step"));
+  const step = edit
+    ? ([1, 2, 3, 4, 5].includes(editStep) ? editStep : 1)
+    : registrationStep;
+
+  const setStep = (nextStep: number) => {
+    if (!edit) {
+      setRegistrationStep(nextStep);
+      return;
+    }
+    const params = new URLSearchParams(location.search);
+    params.set("step", String(nextStep));
+    navigate(
+      { pathname: location.pathname, search: params.toString(), hash: location.hash },
+      { replace: true, state: location.state },
+    );
+  };
 
   const getSelectedCertificationStepTitle = () => {
     if (selectedCertificationType === "STANDARD_MARK_CERTIFICATION") {
@@ -168,7 +291,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
         requestId: state.requestId || 0,
       });
       setRenewalCompanyData(state.renewalCompanyData || parsedRenewalCompanyData);
-      if (state.step) setStep(state.step);
+      if (state.step) setRegistrationStep(state.step);
     } else if (storedRequestId && storedCertificationType) {
       setSelectedCertificationType(
         storedSelectedCertificationType || storedCertificationType,
@@ -188,7 +311,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
           draft.selectedCertificationType || draft.certificationType || "";
 
         setSelectedCertificationType(
-          storedSelectedCertificationType || draftSelectedType,
+          initialCertificationType || storedSelectedCertificationType || draftSelectedType,
         );
         setCertificationInfo({
           mainType: draft.certificationMainType || "",
@@ -210,15 +333,15 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
     if (storedCompanyId) {
       setCompanyId(parseInt(storedCompanyId));
     }
-    if (storedDraft) {
+    if (!edit && storedDraft) {
       const savedStep = Number(localDraft.getItem("registrationStep"));
       if (savedStep === 2 || (storedCompanyId && [3, 4, 5].includes(savedStep))) {
-        setStep(savedStep);
+        setRegistrationStep(savedStep);
       }
     }
 
 
-  }, [location.state, localDraft, sessionDraft]);
+  }, [edit, initialCertificationType, location.state, localDraft, sessionDraft]);
 
   const steps = [
     {
@@ -339,6 +462,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
   };
 
   const handleFinalSubmit = async () => {
+    if (edit) return;
     if (!certificationInfo?.type || !companyId || isSubmitting) {
       showToast(
         "error",
@@ -484,7 +608,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
     setShowSuccessDialog(false);
   };
 
-  const handleCancel = () => {
+  const exitRegistration = () => {
     clearRegistrationStorage(registrationStorage);
     navigate(exitPath);
   };
@@ -493,7 +617,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
     if (!value) return "-";
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return value;
-    return date.toLocaleString();
+    return `${date.toLocaleDateString()}, ${IslamicDateFormatter.formatClockTime(date, true)}`;
   };
 
   const getAddressLine = (addresses?: any[]) => {
@@ -561,13 +685,17 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
   const handleCertificationTypeSelect = (value: string) => {
     setSelectedCertificationType(value);
     setCertificationInfo(null);
-    if (staff && Number(localDraft.getItem("registrationStep")) > 1) return;
+    if (edit || (staff && Number(localDraft.getItem("registrationStep")) > 1)) return;
     localDraft.setItem("certificationDraft", JSON.stringify({ selectedCertificationType: value }));
     localDraft.setItem("selectedCertificationType", value);
     sessionDraft.setItem("selectedCertificationType", value);
   };
 
   const handleBackToFirstSelection = () => {
+    if (initialCertificationType) {
+      onStartNew();
+      return;
+    }
     setStep(1);
     setSelectedCertificationType("");
     setCertificationInfo(null);
@@ -578,6 +706,10 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
   };
 
   const handleStepNavigation = (targetStep: number) => {
+    if (edit && targetStep === 1 && step > 1) {
+      setStep(1);
+      return;
+    }
     if (targetStep === 1) {
       handleBackToFirstSelection();
       return;
@@ -625,7 +757,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
         return (
         <ContactPersonForm
             companyId={companyId}
-            isExistingCompany={Boolean(renewalCompanyData?.id)}
+            isExistingCompany={Boolean(edit || renewalCompanyData?.id)}
             requestType={certificationInfo?.requestType}
             onSuccess={handleContactSuccess}
             onCancel={handlePreviousStep}
@@ -712,7 +844,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
                   {t("common.previous")}
                 </button>
                 <button
-                  onClick={() => setShowConfirmationModal(true)}
+                  onClick={edit ? exitRegistration : () => setShowConfirmationModal(true)}
                   disabled={isSubmitting}
                   className="px-8 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg font-semibold hover:from-green-700 hover:to-green-800 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
@@ -723,7 +855,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
                     </>
                   ) : (
                     <>
-                      {t("registration.review.submitButton")}
+                      {t(edit ? "common.close" : "registration.review.submitButton")}
                       <Send className="h-4 w-4" />
                     </>
                   )}
@@ -865,7 +997,10 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
                           onClick={() => {
                             setShowSuccessDialog(false);
                             if (staff && submittedRequestData?.id) {
-                              navigate(`/certification-request/manage/view/${submittedRequestData.id}`);
+                              navigate(requestManagementViewPath(
+                                submittedRequestData.id,
+                                submittedRequestData.certificationScope ?? certificationInfo?.mainType,
+                              ));
                             } else if (trackingNumber) {
                               navigate(`/certification-detals?tracking=${encodeURIComponent(trackingNumber)}`);
                             } else {
@@ -977,7 +1112,7 @@ const RegistrationWizard = ({ onStartNew }: { onStartNew: () => void }) => {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-2">
-            {t(staff ? "staffRegistration.title" : "registration.title")}
+            {edit ? t("common.edit") + " #" + edit.id : t(staff ? "staffRegistration.title" : "registration.title")}
           </h1>
           <p className="text-gray-600">{t("registration.subtitle")}</p>
         </div>

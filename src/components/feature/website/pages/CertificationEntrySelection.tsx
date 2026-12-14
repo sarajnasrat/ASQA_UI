@@ -6,12 +6,14 @@ interface CertificationEntrySelectionProps {
   onSelect?: (value: string) => void;
   selectedValue?: string;
   embedded?: boolean;
+  showHeading?: boolean;
 }
 
 const CertificationEntrySelection = ({
   onSelect,
   selectedValue,
   embedded = false,
+  showHeading = true,
 }: CertificationEntrySelectionProps) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -57,11 +59,11 @@ const CertificationEntrySelection = ({
 
   const content = (
     <div className={embedded ? "" : "container mx-auto max-w-5xl px-4 py-12"}>
-      <div className={embedded ? "mb-8 text-start" : "mb-10 text-center"}>
+      {showHeading && <div className={embedded ? "mb-8 text-start" : "mb-10 text-center"}>
         <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 md:text-2xl">
           {t("certification.page.certificationType.certificationTypeLabel")}
         </h1>
-      </div>
+      </div>}
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {options.map((option) => {

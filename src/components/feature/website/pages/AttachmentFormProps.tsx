@@ -1,7 +1,8 @@
 import { useRegistrationStorage } from "./registrationStorage";
 // components/feature/registration/AttachmentForm.tsx
 import React, { useEffect, useState } from "react";
-import { FileText, Upload, X, CheckCircle, AlertCircle } from "lucide-react";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
+import { FileText, Upload, X, Trash2, CheckCircle, AlertCircle } from "lucide-react";
 import { useAppToast } from "../../../../hooks/useToast";
 import AttachmentService from "../../../../services/attachment.service";
 import { handleApi } from "../../../../hooks/handleApi";
@@ -38,7 +39,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
   const [attachment, setAttachment] = useState<any>(null);
   const [attachmentId, setAttachmentId] = useState<number | null>(null);
   const { t } = useTranslation();
-  const { localDraft } = useRegistrationStorage();
+  const { localDraft, edit } = useRegistrationStorage();
   const storageKey = `company_${companyId}_attachment_id`;
 
   const acceptedFileTypes = ["application/pdf"];
@@ -106,6 +107,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
   };
 
   const processFiles = (newFiles: File[]) => {
+    if (isSubmitting) return;
     const validFiles: UploadedFile[] = [];
 
     newFiles.forEach((file) => {
@@ -149,11 +151,52 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       processFiles(Array.from(e.target.files));
+    e.target.value = "";
     }
   };
 
   const removeFile = (index: number) => {
     setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const confirmDocumentDelete = () => {
+    if (!edit || !attachmentId || isSubmitting) return;
+    confirmDialog({
+      header: t("common.delete"),
+      message: (
+        <div className="max-w-md whitespace-normal break-words leading-relaxed">
+          {t("attachment.confirmCompanyDocumentDelete", {
+            name: attachment.attachmentName,
+          })}
+        </div>
+      ),
+      icon: "pi pi-exclamation-triangle",
+      acceptLabel: t("common.delete"),
+      rejectLabel: t("common.cancel"),
+      acceptClassName: "p-button-danger",
+      defaultFocus: "reject",
+      accept: deleteSavedDocument,
+    });
+  };
+
+  const deleteSavedDocument = async () => {
+    if (!edit || !attachmentId || isSubmitting) return;
+    const id = attachmentId;
+    setIsSubmitting(true);
+    try {
+      const result = await handleApi(
+        () => AttachmentService.deleteCompanyDocument(edit.id, id),
+        showSuccess,
+        showError,
+        t,
+      );
+      if (!result) return;
+      localDraft.removeItem(storageKey);
+      setAttachment(null);
+      setAttachmentId(null);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -288,6 +331,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-lg p-8">
+      {edit && <ConfirmDialog />}
       <h2 className="text-2xl font-semibold text-gray-800 mb-6 flex items-center">
         <FileText className="h-6 w-6 text-blue-600 mr-2" />
         {t("attachment.management_title")}
@@ -334,6 +378,7 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
           type="file"
           onChange={handleFileSelect}
           className="hidden"
+          disabled={isSubmitting}
           id="file-upload"
           accept=".pdf"
         />
@@ -377,6 +422,17 @@ const AttachmentForm: React.FC<AttachmentFormProps> = ({
                     </p>
                   </div>
                 </div>
+                {edit && attachmentId && (
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={confirmDocumentDelete}
+                    className="ms-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    {t("common.delete")}
+                  </button>
+                )}
               </div>
             )}
 

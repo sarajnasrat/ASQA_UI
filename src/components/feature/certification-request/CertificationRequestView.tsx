@@ -32,6 +32,7 @@ import CertificationRequestViewDetails from "./certification-process/Certificati
 import CertificationRequestViewCompany from "./certification-process/CertificationRequestViewCompany";
 import CertificationRequestViewDocuments from "./certification-process/CertificationRequestViewDocuments";
 import InternationalWorkflowPanel from "./international-workflow/InternationalWorkflowPanel";
+import { REQUEST_MANAGEMENT_PATH, requestManagementViewPath } from "../../../routes/staffRegistration";
 import type {
   CertificationRequest,
   Tracker,
@@ -61,26 +62,36 @@ const transitionMap: Record<string, string[]> = {
 };
 
 const finalStates = ["UNDER_SUPERVISION", "REJECTED", "CANCELLED"];
-const managementStatuses = [
-  "DRAFT",
-  "SUBMITTED",
-  "UNDER_REVIEW",
-  "STANDARDS_PROVIDED",
+// Request statuses represented by the sidebar tables, in workflow order.
+const requestReviewStatuses = ["SUBMITTED", "UNDER_REVIEW"];
+const requestProcessingStatuses = [
   "DEADLINE_REQUIRED",
   "DEADLINE_ASSIGNED",
-  "INSPECTION_IN_PROGRESS",
-  "REPORTED_TO_COMMITTEE",
   "REPORT_APPROVED",
-  "CONTRACT_PENDING",
-  "INSPECTION_PAYMENT_PENDING",
+  "COMMITTEE_APPROVED",
   "PAYMENT_PENDING",
   "PAYMENT_COMPLETED",
-  "AUTHORITY_DECISION",
-  "UNDER_SUPERVISION",
-  "CERTIFICATION_ISSUED",
-  "REJECTED",
-  "CANCELLED",
 ];
+const certificationStatuses = ["CERTIFICATION_ISSUED", "UNDER_SUPERVISION"];
+
+const managementStatusesByScope = {
+  NATIONAL: [
+    ...requestReviewStatuses,
+    ...requestProcessingStatuses,
+    "AUTHORITY_DECISION",
+    ...certificationStatuses,
+    "REJECTED",
+  ],
+  INTERNATIONAL: [
+    ...requestReviewStatuses,
+    "CONTRACT_PENDING",
+    "INSPECTION_PAYMENT_PENDING",
+    ...requestProcessingStatuses,
+    ...certificationStatuses,
+    "REJECTED",
+    "CANCELLED",
+  ],
+};
 
 interface CommitteeOption {
   label: string;
@@ -216,7 +227,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
   const listUrl =
     typeof location.state?.originPath === "string"
       ? location.state.originPath
-      : getFallbackListUrl(request?.requestStatus);
+      : managementMode ? REQUEST_MANAGEMENT_PATH : getFallbackListUrl(request?.requestStatus);
 
   useEffect(() => {
     if (id) {
@@ -287,6 +298,12 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
 
     if (response) {
       const loadedRequest = response.data.data;
+      if (managementMode && loadedRequest?.id) {
+        const managementPath = requestManagementViewPath(loadedRequest.id, loadedRequest.certificationScope);
+        if (location.pathname.replace(/\/$/, "") !== managementPath) {
+          navigate(managementPath, { replace: true, state: location.state });
+        }
+      }
       if (expectedScope && loadedRequest?.certificationScope !== expectedScope) {
         showToast("error", t("common.error"), t("internationalRequest.loadError"));
         navigate(expectedScope === "INTERNATIONAL" ? "/international-certification-request" : "/certification-request", { replace: true });
@@ -326,7 +343,10 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
 
   const getNextStatuses = () => {
     if (managementMode) {
-      return managementStatuses.filter((status) => status !== request?.requestStatus);
+      const scope = request?.certificationScope;
+      return scope === "NATIONAL" || scope === "INTERNATIONAL"
+        ? managementStatusesByScope[scope]
+        : [];
     }
     if (!request?.requestStatus) return [];
     if (request.requestStatus === "UNDER_REVIEW") {
@@ -1350,7 +1370,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
       if (response?.status === 200) {
         closeStatusDialog();
         if (managementMode) {
-          navigate("/manage-certification-request", { replace: true });
+          navigate(listUrl, { replace: true });
           return;
         }
         const originPath =
@@ -2191,11 +2211,11 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
           onContractCompleted={() => {
             setInternationalContractDialogVisible(false);
             setInternationalInspectionPaymentDialogVisible(false);
-            navigate("/international-contract-management");
+            navigate(managementMode ? listUrl : "/international-contract-management");
           }}
           onInspectionPaymentCompleted={() => {
             setInternationalInspectionPaymentDialogVisible(false);
-            navigate("/international-inspection-payment");
+            navigate(managementMode ? listUrl : "/international-inspection-payment");
           }}
         />
 
@@ -2251,6 +2271,7 @@ const CertificationRequestView: React.FC<CertificationRequestViewProps> = ({ exp
             formatFileSize={formatFileSize}
             apiBaseUrl={API_BASE_URL}
             t={t}
+            onDeleted={loadRequestDetail}
           />
         )}
         <CompanyPdfExport

@@ -1,3 +1,5 @@
+import i18n from "../../../i18n/i18n";
+
 type DateInput = Date | string;
 
 type DualDateResult = {
@@ -166,10 +168,22 @@ export class IslamicDateFormatter {
       return null;
     }
 
-    return this.parseOriginalDate(date).toLocaleTimeString([], {
+    return this.formatClockTime(this.parseOriginalDate(date));
+  }
+
+  static formatClockTime(date: Date, includeSeconds = false): string {
+    const formatter = new Intl.DateTimeFormat(this.GREGORIAN_LOCALE, {
       hour: "2-digit",
       minute: "2-digit",
+      ...(includeSeconds ? { second: "2-digit" } : {}),
+      hour12: true,
     });
+    const period = date.getHours() < 12 ? "AM" : "PM";
+    return formatter.formatToParts(date).map((part) =>
+      part.type === "dayPeriod"
+        ? i18n.t(`timePeriod.${period}`, { defaultValue: period })
+        : part.value,
+    ).join("");
   }
 
   static formatQamari(date: DateInput, showTime: boolean = false): string {

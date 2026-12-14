@@ -139,12 +139,10 @@ const CertificationRequestViewHeader: React.FC<Props> = ({
                 </label>
                 <Dropdown
                   className="w-full"
-                  options={[request.requestStatus, ...getNextStatuses()]
-                    .filter((status, index, statuses) => status && statuses.indexOf(status) === index)
-                    .map((status) => ({
-                      label: getStatusButtonLabel(status),
-                      value: status,
-                    }))}
+                  options={getNextStatuses().map((status) => ({
+                    label: getStatusButtonLabel(status),
+                    value: status,
+                  }))}
                   placeholder={t("certificationRequest.manage.selectStatus")}
                   onChange={(event) =>
                     event.value && event.value !== request.requestStatus && onStatusAction(event.value)
@@ -163,6 +161,30 @@ const CertificationRequestViewHeader: React.FC<Props> = ({
                 {t("common.download")}
               </button>
             )}
+            {hasPermission("UPDATE_CERTIFICATIONREQUEST") && request.certificationScope === "INTERNATIONAL" &&
+              request.requestStatus === "CONTRACT_PENDING" &&
+              onOpenContractDialog && (
+                <button
+                  type="button"
+                  onClick={onOpenContractDialog}
+                  className="flex items-center justify-center px-6 py-2.5 border-2 border-blue-600 text-blue-700 hover:bg-blue-50 active:bg-blue-100 font-medium rounded-lg transition-all duration-200 w-full sm:w-auto"
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  {t("internationalWorkflow.openContractForm")}
+                </button>
+              )}
+            {hasPermission("UPDATE_CERTIFICATIONREQUEST") && request.certificationScope === "INTERNATIONAL" &&
+              request.requestStatus === "INSPECTION_PAYMENT_PENDING" &&
+              onOpenInspectionPaymentDialog && (
+                <button
+                  type="button"
+                  onClick={onOpenInspectionPaymentDialog}
+                  className="flex items-center justify-center px-6 py-2.5 border-2 border-blue-600 text-blue-700 hover:bg-blue-50 active:bg-blue-100 font-medium rounded-lg transition-all duration-200 w-full sm:w-auto"
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  {t("internationalWorkflow.completeInspectionPayment")}
+                </button>
+              )}
             {hasPermission("UPDATE_CERTIFICATIONREQUEST") && !managementMode && (
               <>
               {request.requestStatus === "COMMITTEE_APPROVED" && (
@@ -229,30 +251,6 @@ const CertificationRequestViewHeader: React.FC<Props> = ({
                   </button>
                 </div>
               )}
-              {request.certificationScope === "INTERNATIONAL" &&
-                request.requestStatus === "CONTRACT_PENDING" &&
-                onOpenContractDialog && (
-                  <button
-                    type="button"
-                    onClick={onOpenContractDialog}
-                    className="flex items-center justify-center px-6 py-2.5 border-2 border-blue-600 text-blue-700 hover:bg-blue-50 active:bg-blue-100 font-medium rounded-lg transition-all duration-200 w-full sm:w-auto"
-                  >
-                    <FileText className="h-4 w-4 mr-2" />
-                    {t("internationalWorkflow.openContractForm")}
-                  </button>
-                )}
-              {request.certificationScope === "INTERNATIONAL" &&
-                request.requestStatus === "INSPECTION_PAYMENT_PENDING" &&
-                onOpenInspectionPaymentDialog && (
-                  <button
-                    type="button"
-                    onClick={onOpenInspectionPaymentDialog}
-                    className="flex items-center justify-center px-6 py-2.5 border-2 border-blue-600 text-blue-700 hover:bg-blue-50 active:bg-blue-100 font-medium rounded-lg transition-all duration-200 w-full sm:w-auto"
-                  >
-                    <FileText className="h-4 w-4 mr-2" />
-                    {t("internationalWorkflow.completeInspectionPayment")}
-                  </button>
-                )}
               {!finalStates.includes(request.requestStatus) &&
                 getNextStatuses()
                   .filter(

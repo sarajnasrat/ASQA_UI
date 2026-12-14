@@ -1,4 +1,5 @@
 {
+  "timePeriod": { "AM": "AM", "PM": "PM" },
   "staffRegistration": { "register": "Register request", "title": "In-Person Request Registration", "openRequest": "Open request" },
   "contactDirectory": {
     "title": "Contact directory",
@@ -992,6 +993,7 @@
     "selected_file": "Selected File",
     "saved_file": "Saved File",
     "saved_attachment": "Saved attachment",
+    "confirmCompanyDocumentDelete": "Permanently delete {{name}} from this company? This affects all requests that use this document.",
     "previous_document_loaded": "Previous document loaded",
     "document_saved_successfully": "Document saved successfully",
     "update_attachment": "Update Attachment",
@@ -2162,12 +2164,12 @@
     "contactPersonLoadFailed": "???????? ??????? ??? ???? ?????? ???",
     "countryLoadFailed": "???????? ?????? ?????? ???",
     "districtLoadFailed": "???????? ??????? ?? ?????? ???",
-    "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
+    "fillRequiredFields": "Please complete all required fields.",
     "provinceLoadFailed": "???????? ?????? ?????? ???",
     "submitting": "Submitting...",
     "validation": {
       "fileSize": "?????? ???? ????? ?? ?? ???? ???",
-      "fillRequiredFields": "????? ???? ??????? ????? ?? ???? ??? ????",
+      "fillRequiredFields": "Please complete all required fields.",
       "imageOnly": "??? ???? ?????? ???? ???"
     },
     "close": "Close",
@@ -4058,7 +4060,7 @@
     }
   },
   "certificationrequest": {
-    "duplicateunissuedtype": "An unissued certification request of this type already exists for this company.",
+    "duplicateunissuedtype": "An unissued certification request with the same certification type and scope already exists for this company.",
     "cannotdeleteafterprocessing": "A certification request cannot be deleted after processing has started.",
     "cannotupdateafterstart": "A certification request cannot be updated after processing has started.",
     "created": "Certification request created successfully.",
@@ -4068,7 +4070,8 @@
     "invalid": "The certification request is invalid.",
     "notfound": "Certification request was not found.",
     "scope": {
-      "required": "Scope for scope certification request is required."
+      "required": "Select a certification scope.",
+      "mismatch": "Certification scope and main type must both specify the same scope."
     },
     "updated": "Certification request updated successfully."
   },

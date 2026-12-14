@@ -1,13 +1,19 @@
-import React from "react";
-import { FileText, Building2, File, Eye, Download } from "lucide-react";
+import React, { useState } from "react";
+import { FileText, Building2, File, Eye, Download, Trash2 } from "lucide-react";
+import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
 import type { CertificationRequest } from "./CertificationRequestView.types";
 import AttachmentMediaSection, { attachmentMediaKind } from "../../../common/AttachmentMediaSection";
+import AttachmentService from "../../../../services/attachment.service";
+import { useAuth } from "../../../../context/AuthContext";
+import { useToast } from "../../../../hooks/ToastContext";
+import { handleApi } from "../../../../hooks/handleApi";
 
 interface Props {
   request: CertificationRequest;
   formatFileSize: (bytes: number) => string;
   apiBaseUrl: string;
   t: any;
+  onDeleted: () => Promise<void> | void;
 }
 
 const CertificationRequestViewDocuments: React.FC<Props> = ({
@@ -15,10 +21,40 @@ const CertificationRequestViewDocuments: React.FC<Props> = ({
   formatFileSize,
   apiBaseUrl,
   t,
+  onDeleted,
 }) => {
+  const { hasPermission } = useAuth();
+  const { showError, showSuccess } = useToast();
+  const [deletingId, setDeletingId] = useState<number | null>(null);
   const allAttachments = [...(request.attachments || []), ...(request.company?.attachments || [])];
   const requestAttachments = (request.attachments || []).filter((attachment) => !attachmentMediaKind(attachment));
   const companyAttachments = [...(request.company?.attachments ?? [])].reverse().filter((attachment) => !attachmentMediaKind(attachment));
+  const canDelete = hasPermission("DELETE_ATTACHMENT");
+  const confirmDelete = (attachment: { id: number; attachmentName: string }) => {
+    confirmDialog({
+      header: t("attachment.deleteTitle", { defaultValue: t("common.delete") }),
+      message: t("attachment.deleteConfirmation", { defaultValue: t("common.confirmDelete") }),
+      icon: "pi pi-exclamation-triangle",
+      acceptClassName: "p-button-danger",
+      accept: async () => {
+        setDeletingId(attachment.id);
+        try {
+          const result = await handleApi(
+            () => AttachmentService.deleteRequestAttachment(request.id, attachment.id),
+            () => {},
+            (summary, detail) => showError(summary, detail),
+            t,
+          );
+          if (result) {
+            showSuccess(t("common.success"), t("attachment.deleted", { defaultValue: t("common.deleted") }));
+            await onDeleted();
+          }
+        } finally {
+          setDeletingId(null);
+        }
+      },
+    });
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -64,6 +100,11 @@ const CertificationRequestViewDocuments: React.FC<Props> = ({
                   >
                     <Eye className="h-4 w-4" />
                   </a>
+                  {canDelete && (
+                    <button type="button" disabled={deletingId === attachment.id} onClick={() => confirmDelete(attachment)} className="p-1.5 text-gray-500 hover:text-red-600 disabled:opacity-50" title={t("common.delete")}>
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                   <a
                     href={`${apiBaseUrl}${attachment.file}`}
                     download
@@ -152,6 +193,7 @@ const CertificationRequestViewDocuments: React.FC<Props> = ({
         )}
       </div>
       <AttachmentMediaSection attachments={allAttachments} />
+      <ConfirmDialog />
     </div>
   );
 };

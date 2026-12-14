@@ -75,7 +75,7 @@ import BackupPage from "../feature/backup/BackupPage";
 import CertificationRequestTracking from "../feature/certification-request/CertificationRequestTracking.tsx";
 import ManageCertificationRequest from "../feature/certification-request/ManageCertificationRequest";
 import Registration from "../feature/website/pages/Registration";
-import { STAFF_REGISTRATION_PATH } from "../../routes/staffRegistration";
+import { INTERNATIONAL_REQUEST_MANAGEMENT_VIEW, NATIONAL_REQUEST_MANAGEMENT_VIEW, STAFF_REGISTRATION_PATH } from "../../routes/staffRegistration";
 import ManageCertificationRequestView from "../feature/certification-request/ManageCertificationRequestView";
 import InspectionUserList from "../feature/inspectionuser/InspectionUserList";
 import InspectionUserRegistration from "../feature/inspectionuser/InspectionUserRegistration";
@@ -219,7 +219,11 @@ export const MainLayout = () => {
               />
               <Route path="manage-certification-request" element={<ManageCertificationRequest />} />
               <Route path={STAFF_REGISTRATION_PATH.slice(1)} element={<Registration />} />
-              <Route path="certification-request/manage/view/:id" element={<ManageCertificationRequestView />} />
+              <Route path={`${NATIONAL_REQUEST_MANAGEMENT_VIEW.slice(1)}/:id`} element={<ManageCertificationRequestView />} />
+              <Route
+                path={`${INTERNATIONAL_REQUEST_MANAGEMENT_VIEW.slice(1)}/:id`}
+                element={<ProtectedRoute permission="UPDATE_CERTIFICATIONREQUEST"><ManageCertificationRequestView /></ProtectedRoute>}
+              />
               <Route
                 path="approval-commitee-assignment"
                 element={<ApprovalAssignmentList />}

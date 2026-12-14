@@ -1,3 +1,4 @@
+import { STAFF_REGISTRATION_PATH } from "../../../routes/staffRegistration";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -11,7 +12,6 @@ import CertificationRequestService from "../../../services/CertificationReques.s
 
 import CertificationRequestBreadcrumb from "./CertificationRequestBreadcrumb";
 import { DynamicTable } from "../../common/DynamicTable";
-import { CertificationRequestUpdate } from "./CertificationRequestUpdate";
 import type { StatusTabItem } from "../../common/StatusTabMenu";
 import type { MenuItem } from "primereact/menuitem";
 import StatusTabMenu from "../../common/StatusTabMenu";
@@ -38,7 +38,7 @@ export const CertificationRequestList = () => {
   // ================= STATUS STATE =================
   const [status, setStatus] = useState<string>("SUBMITTED");
   const [activeIndex, setActiveIndex] = useState(0);
-  const { hasPermission, withPermission } = useAuth();
+  const { withPermission } = useAuth();
   //    SUBMITTED,
   //     REGISTERED,
   //     STANDARDS_PROVIDED,
@@ -53,9 +53,6 @@ export const CertificationRequestList = () => {
   //     REJECTED,
   //     CANCELLED,
   //     DRAFT
-  // ================= UPDATE MODAL =================
-  const [updateVisible, setUpdateVisible] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
 
   // ================= TAB ITEMS =================
   const statusTabs: StatusTabItem[] = [
@@ -72,7 +69,7 @@ export const CertificationRequestList = () => {
         first / rows,
         rows,
         "id,desc",
-        "NATIONAL",
+        null, // Include both national and international requests.
       );
 
       setData(res.data.data);
@@ -142,14 +139,11 @@ export const CertificationRequestList = () => {
             },
           }),
       }),
-      // ...withPermission("UPDATE_CERTIFICATIONREQUEST", {
-      //   label: editButtonLabel(rowData.requestStatus),
-      //   icon: "pi pi-pencil",
-      //   command: () => {
-      //     setSelectedId(rowData.id);
-      //     setUpdateVisible(true);
-      //   },
-      // }),
+      ...(rowData.requestStatus === "SUBMITTED" ? withPermission("UPDATE_CERTIFICATIONREQUEST", {
+        label: t("common.edit"),
+        icon: "pi pi-pencil",
+        command: () => navigate(`${STAFF_REGISTRATION_PATH}?edit=${rowData.id}`),
+      }) : []),
       ...withPermission("DELETE_CERTIFICATION_REQUEST", {
         label: t("common.delete"),
         icon: "pi pi-trash",
@@ -387,7 +381,7 @@ export const CertificationRequestList = () => {
                 first / rows,
                 rows,
                 "id,desc",
-                "NATIONAL",
+                null, // Include both national and international requests.
               );
 
             return res.data.data;
@@ -429,13 +423,6 @@ export const CertificationRequestList = () => {
           setFirst(e.first);
           setRows(e.rows);
         }}
-      />
-      <CertificationRequestUpdate
-        requestId={selectedId}
-        currentStatus={status}
-        visible={updateVisible}
-        onHide={() => setUpdateVisible(false)}
-        onSuccess={loadData}
       />
     </>
   );
