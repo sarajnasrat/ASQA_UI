@@ -205,27 +205,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     const acceptedPermissions = equivalentPermissions[normalizedPermission] || [normalizedPermission];
     const acceptedCanonicalPermissions = acceptedPermissions.map(canonicalPermission);
-    if (permissions.some((value) => acceptedCanonicalPermissions.includes(canonicalPermission(value)))) {
-      return true;
-    }
-
-    const menuPermissions = [
-      ...menus,
-      ...routeMenus,
-    ].flatMap((menu: any) => {
-      const collect = (item: any): string[] => {
-        if (!item || typeof item !== "object") return [];
-        return [
-          typeof item.permissionName === "string" ? item.permissionName : "",
-          ...(Array.isArray(item.children)
-            ? item.children.flatMap(collect)
-            : []),
-        ];
-      };
-      return collect(menu);
-    });
-
-    return menuPermissions.some((value) =>
+    return permissions.some((value) =>
       acceptedCanonicalPermissions.includes(canonicalPermission(value)),
     );
   };

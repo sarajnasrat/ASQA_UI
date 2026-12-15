@@ -875,6 +875,8 @@
     "updated": "شرکت په بریالیتوب سره تازه شو"
   },
   "nav": {
+    "sidebarEmptyTitle": "د مینو هېڅ توکی نه دی بار شوی",
+    "sidebarEmptyDescription": "مهرباني وکړئ وروسته بیا وګورئ",
     "blacklistedCompanies": "د تور لېست شرکتونه",
     "home": " د کور پاڼه",
     "about": "زموږ په اړه",
@@ -1527,6 +1529,7 @@
       "CERTIFICATION": "تائید نامه",
       "USER": "کاربر",
       "REQUEST": "درخواست",
+      "COMMITTEE": "کمېټه",
       "INSPECTION_COMMITEE_REPORT": "گزارش کمیته تفتیش",
       "COMMITEE_APPROVAL_REPORT": "د کمیټې د تایید راپور",
       "ISSUED_CERTIFICATION": "تائید نامه صادر شده",
@@ -1607,7 +1610,11 @@
       }
     },
     "select_reference": "مرجع وټاکئ",
-    "sizeUnitKb": "KB",
+    "fileTypePdf": "د PDF لاسوند",
+    "sizeUnitBytes": "بایټ",
+    "sizeUnitKb": "کیلوبایټ",
+    "sizeUnitMb": "مېګابایټ",
+    "sizeUnitGb": "ګېګابایټ",
     "created": "ضمیمه په بریالیتوب سره جوړ شو",
     "deleted": "ضمیمه په بریالیتوب سره حذف شو",
     "failedtocreate": "ضمیمه جوړول یې ناکام شول",
@@ -2431,18 +2438,18 @@
       "createdDate": "تاریخ ایجاد",
       "updatedDate": "تاریخ به‌روزرسانی",
       "status": "وضعیت",
-      "password": "رمز عبور",
-      "confirmPassword": "تأیید رمز عبور"
+      "password": "پټنوم",
+      "confirmPassword": "د پټنوم تایید"
     },
     "placeholders": {
       "phoneNumber": "۰۷۰۱۲۳۴۵۶۷",
       "selectRole": "یو رول وټاکئ",
       "selectZone": "یو زون وټاکئ",
       "email": "example@email.com",
-      "firstName": "نام را وارد کنید",
-      "lastName": "نام خانوادگی را وارد کنید",
-      "password": "رمز عبور را وارد کنید",
-      "confirmPassword": "رمز عبور را تأیید کنید",
+      "firstName": "نوم دننه کړئ",
+      "lastName": "تخلص دننه کړئ",
+      "password": "پټنوم دننه کړئ",
+      "confirmPassword": "پټنوم تایید کړئ",
       "imageHint": "تصویر پروفایل را آپلود کنید (حداکثر ۱MB، JPG، PNG)"
     },
     "buttons": {
@@ -2472,7 +2479,7 @@
       "zoneLoadFailed": "د زونونو بارول ناکام شول",
       "userNotFound": "کاربر یافت نشد",
       "loadingError": "خطا در بارگذاری اطلاعات کاربر",
-      "roleLoadFailed": "بارگیری نقش‌ها ناموفق بود",
+      "roleLoadFailed": "د رولونو بارول ناکام شول",
       "inspection": {
         "title": "د تفتیش کاروونکي",
         "searchTitle": "د تفتیش کاروونکو لټون",
@@ -2522,10 +2529,13 @@
       "phoneInvalid": "د تلیفون شمېره باید له 07 سره پیل شي او 10 عددونه ولري",
       "roleRequired": "رول اړین دی",
       "zoneRequired": "زون اړین دی",
-      "passwordsMatch": "رمزهای عبور مطابقت دارند",
-      "roleLoadFailed": "بارگیری نقش‌ها ناموفق بود",
-      "passwordsNotMatch": "رمزهای عبور مطابقت ندارند",
-      "passwordsDoNotMatch": "رمزهای عبور مطابقت ندارند"
+      "passwordRequired": "پټنوم اړین دی",
+      "passwordMinLength": "پټنوم باید لږ تر لږه ۶ کرکټرونه ولري",
+      "confirmPasswordRequired": "مهرباني وکړئ پټنوم تایید کړئ",
+      "passwordsMatch": "پټنومونه سره سمون خوري",
+      "roleLoadFailed": "د رولونو بارول ناکام شول",
+      "passwordsNotMatch": "پټنومونه سره سمون نه خوري",
+      "passwordsDoNotMatch": "پټنومونه سره سمون نه خوري"
     },
     "roles": {
       "ADMIN": "مدیر",
@@ -2546,10 +2556,10 @@
       "QUALITY_CERTIFICATION_VIEWER": "د کیفي تصدیق‌نامو ریاست کاروونکی (یوازې کتنه)"
     },
     "passwordStrength": {
-      "weak": "ضعیف",
-      "fair": "متوسط",
-      "good": "خوب",
-      "strong": "قوی"
+      "weak": "کمزوری",
+      "fair": "منځنی",
+      "good": "ښه",
+      "strong": "پیاوړی"
     },
     "columns": {
       "id": "شناسه",
@@ -2569,7 +2579,7 @@
     "form": {
       "title": {
         "edit": "ویرایش کاربر",
-        "create": "ایجاد کاربر جدید",
+        "create": "نوی کارونکی جوړ کړئ",
         "view": "مشاهده کاربر"
       },
       "subtitle": {
@@ -3152,7 +3162,7 @@
       "title": "د اړخیزې پټې مینوګانې",
       "placeholder": "د دې رول مینوګانې وټاکئ",
       "empty": "هیڅ مینو نشته",
-      "hint": "د دې رول د اړخیزې پټې مینوګانې وټاکئ. د هرې مینو اړوند صلاحیت هم اړین دی. اصلي مینو د فرعي مینوګانو د ډلبندۍ لپاره ښودل کېدای شي. د مینو ټاکنه د لاسرسي صلاحیت نه ورکوي.",
+      "hint": "د دې رول د اړخیزې پټې مینوګانې وټاکئ. په خوندي کولو سره د ټاکل شویو مینوګانو اړوند صلاحیتونه هم رول ته ورکول کېږي. د ټاکل شویو فرعي لینکونو د ښودلو لپاره اصلي مینو هم وټاکئ.",
       "none": "د اړخیزې پټې مینو نه ده ټاکل شوې. له نورو برخو څخه لاسرسی د صلاحیتونو پر بنسټ ممکن دی.",
       "inactive": "غیرفعال",
       "loadFailed": "د رول صلاحیتونه او مینوګانې بار نه شوې. فورمه بیا پرانیزئ.",
@@ -3286,7 +3296,7 @@
       "noResults": "ستاسې د لټون لپاره مینو ونه موندل شو.",
       "under": "لاندې",
       "unnamed": "بې نومه مینو",
-      "permissionNote": "دلته د مینو ښکاره کېدل ټاکل کېږي؛ د پاڼو اجازې نه بدلېږي."
+      "permissionNote": "په خوندي کولو سره د ټاکل شویو مینوګانو اړوند صلاحیتونه هم رول ته ورکول کېږي."
     },
     "INSPECTION_USERS": "د تفتیش کاروونکي",
     "ROLE_ZONE_DEPUTY": "د زون مرستیال",

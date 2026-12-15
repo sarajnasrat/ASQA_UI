@@ -166,7 +166,6 @@ export const EditRoleMenusDialog = ({ roleId, visible, onClose, onSuccess }: Edi
       await RoleService.updateRole(roleId, {
         name: role.name,
         menuIds: selectedIds,
-        permissions: (role.permissions || []).map((permission: any) => ({ id: Number(permission.id) })),
       });
       showToast("success", t("common.success"), t("role.messages.updateSuccess"));
       onSuccess();
@@ -183,7 +182,7 @@ export const EditRoleMenusDialog = ({ roleId, visible, onClose, onSuccess }: Edi
     <div className="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-between">
       <p className="m-0 self-center text-sm text-slate-500">
         <i className="pi pi-info-circle mr-2 text-indigo-500" />
-        {t("role.menuEditor.permissionNote", { defaultValue: "Menu visibility is managed here. Page permissions stay unchanged." })}
+        {t("role.menuEditor.permissionNote", { defaultValue: "Saving selected menus also grants their linked permissions." })}
       </p>
       <div className="flex justify-end gap-2">
         <Button label={t("common.cancel")} severity="secondary" outlined onClick={onClose} disabled={saving} />

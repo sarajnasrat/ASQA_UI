@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { isAxiosError } from "axios";
 import { toApiUrl } from "../../../config/api";
 import { useTranslation } from "react-i18next";
 import { Button } from "primereact/button";
 import { MultiSelect } from "primereact/multiselect";
 import { Dialog } from "primereact/dialog";
 import { Password } from "primereact/password";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAppToast } from "../../../hooks/useToast.js";
 import { handleApi } from "../../../hooks/handleApi";
 import { ConfirmDialog, confirmDialog } from "primereact/confirmdialog";
@@ -30,6 +31,7 @@ export const UserList = () => {
   const [globalFilter] = useState("");
   const { toast, showToast } = useAppToast();
   const { hasPermission, withPermission } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [resetUser, setResetUser] = useState<any>(null);
   const [newPassword, setNewPassword] = useState("");
@@ -95,6 +97,12 @@ export const UserList = () => {
       setUsers(res.data.data);
       setTotalRecords(res.data.totalElements);
     } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 403) {
+        setUsers([]);
+        setTotalRecords(0);
+        navigate("/unauthorized", { replace: true, state: { from: location } });
+        return;
+      }
       showToast("error", t("common.error"), t("user.messages.loadFailed"));
     } finally {
       setLoading(false);

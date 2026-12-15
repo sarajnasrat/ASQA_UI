@@ -2,13 +2,36 @@ import httpClient from "../api/httpClient";
 
 const BASE_URL = "/attachment";
 
+export interface AttachmentSummary {
+  id: number;
+  attachmentName: string | null;
+  file: string | null;
+  fileType: string | null;
+  fileSize: number | null;
+  attachmentReferenceType: string | null;
+  categoryName: string | null;
+}
+
+interface AttachmentPageParams {
+  page: number;
+  size: number;
+  sort: string;
+  referenceType?: string;
+}
+
+interface AttachmentPage {
+  data: AttachmentSummary[];
+  totalElements: number;
+  totalPages: number;
+}
+
 export const AttachmentService = {
   getAll() {
-    return httpClient.get(`${BASE_URL}/all`);
+    return httpClient.get<AttachmentSummary[]>(`${BASE_URL}/all`);
   },
 
-  getPaginatedAttachments(params: any) {
-    return httpClient.get(`${BASE_URL}/paginated-attachments`, { params });
+  getPaginatedAttachments(params: AttachmentPageParams, signal?: AbortSignal) {
+    return httpClient.get<AttachmentPage>(`${BASE_URL}/paginated-attachments`, { params, signal });
   },
 
   getById(id: number) {
@@ -20,7 +43,7 @@ export const AttachmentService = {
   },
 
   getAllByReferenceType(referenceType: string) {
-    return httpClient.get(`${BASE_URL}/by-reference-type/${referenceType}`);
+    return httpClient.get<{ data: AttachmentSummary[] }>(`${BASE_URL}/by-reference-type/${referenceType}`);
   },
 
   getByReference(referenceId: number, referenceType: string) {

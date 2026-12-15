@@ -663,9 +663,11 @@ export const Sidebar = ({
               <div className="flex h-full flex-col items-center justify-center px-4 py-12 text-center">
                 <i className={`pi pi-menu mb-3 text-3xl ${theme.iconDefault}`} />
                 <p className={`text-sm font-medium ${theme.textDefault}`}>
-                  No menu items loaded
+                  {t("nav.sidebarEmptyTitle")}
                 </p>
-                <p className="mt-1 text-xs text-gray-400">Check back later</p>
+                <p className="mt-1 text-xs text-gray-400">
+                  {t("nav.sidebarEmptyDescription")}
+                </p>
               </div>
             )}
           </div>

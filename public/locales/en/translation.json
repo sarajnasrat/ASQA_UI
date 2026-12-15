@@ -933,6 +933,7 @@
       "CERTIFICATION": "Certification",
       "USER": "User",
       "REQUEST": "Request",
+      "COMMITTEE": "Committee",
       "INSPECTION_COMMITEE_REPORT": "Inspection Commitee Report",
       "COMMITEE_APPROVAL_REPORT": "Committee Approval Report",
       "ISSUED_CERTIFICATION": "Final Issued Certificate",
@@ -1013,7 +1014,11 @@
       }
     },
     "select_reference": "Select reference",
+    "fileTypePdf": "PDF document",
+    "sizeUnitBytes": "B",
     "sizeUnitKb": "KB",
+    "sizeUnitMb": "MB",
+    "sizeUnitGb": "GB",
     "created": "Attachment created successfully.",
     "deleted": "Attachment deleted successfully.",
     "failedtocreate": "Attachment could not be created.",
@@ -1032,6 +1037,8 @@
     "updated": "Attachment updated successfully."
   },
   "nav": {
+    "sidebarEmptyTitle": "No menu items loaded",
+    "sidebarEmptyDescription": "Check back later",
     "certificationVerification": "Certification Verification",
     "home": "Main Page",
     "services": "Services",
@@ -2684,7 +2691,7 @@
       "title": "Sidebar menus",
       "placeholder": "Select menus for this role",
       "empty": "No menus available",
-      "hint": "Select sidebar menus for this role. Each menu also requires its related permission. Parent menus may appear to group selected children. Menu selection does not grant access permissions.",
+      "hint": "Select sidebar menus for this role. Saving also grants their linked permissions. Select a parent group to display its selected links.",
       "none": "No sidebar menus are assigned. Access through other pages still depends on permissions.",
       "inactive": "Inactive",
       "loadFailed": "Could not load role permissions and menus. Reopen the form to retry.",
@@ -2704,7 +2711,7 @@
       "noResults": "No menus match your search.",
       "under": "Under",
       "unnamed": "Untitled menu",
-      "permissionNote": "Menu visibility is managed here. Page permissions stay unchanged."
+      "permissionNote": "Saving selected menus also grants their linked permissions."
     },
     "title": "Role Management",
     "total": "Total",

@@ -1,4 +1,4 @@
-import  { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppToast } from "../../../hooks/useToast";
 import { Button } from "primereact/button";
 import { Dropdown } from "primereact/dropdown";
@@ -9,6 +9,7 @@ import { Toast } from "primereact/toast";
 import { DynamicTable } from "../../common/DynamicTable";
 import DynamicBreadcrumb from "../../common/DynamicBreadcrumb";
 import AttachmentService from "../../../services/attachment.service";
+import type { AttachmentSummary } from "../../../services/attachment.service";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import httpClientForPic from "../../../api/httpClientForPic";
@@ -20,12 +21,19 @@ interface AttachmentListProps {
   all?: boolean;
 }
 
+const fileSizeUnitKeys = [
+  "attachment.sizeUnitBytes",
+  "attachment.sizeUnitKb",
+  "attachment.sizeUnitMb",
+  "attachment.sizeUnitGb",
+] as const;
+
 export const AttachmentList = ({
   referenceType,
   all = false,
 }: AttachmentListProps) => {
-  const [attachments, setAttachments] = useState<any[]>([]);
-  const { t } = useTranslation();
+  const [attachments, setAttachments] = useState<AttachmentSummary[]>([]);
+  const { t, i18n } = useTranslation();
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const [first, setFirst] = useState(0);
@@ -33,6 +41,9 @@ export const AttachmentList = ({
   const [totalRecords, setTotalRecords] = useState(0);
   const [selectedReferenceType, setSelectedReferenceType] = useState<string | null>(null);
   const [createVisible, setCreateVisible] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
+  const activeReferenceType = (all ? selectedReferenceType : referenceType) ?? undefined;
+  const refreshAttachments = () => setReloadCount((count) => count + 1);
   const API_BASE_URL = httpClientForPic.getUri(); // ✅ change if needed
 
 
@@ -40,40 +51,39 @@ export const AttachmentList = ({
 
   /* ================= LOAD ================= */
 
-  const loadAttachments = async () => {
-    try {
-      setLoading(true);
-      const page = first / rows;
-      const response = all && selectedReferenceType
-        ? await AttachmentService.getAllByReferenceType(selectedReferenceType)
-        : all
-        ? await AttachmentService.getAll()
-        : referenceType
-        ? await AttachmentService.getAllByReferenceType(referenceType)
-        : await AttachmentService.getPaginatedAttachments({
-            page,
-            size: rows,
-            sort: "id,desc",
-          });
-
-      const data = all || referenceType
-        ? response.data.data || response.data || []
-        : response.data.data || [];
-      setAttachments(data);
-      setTotalRecords(
-        all || referenceType ? data.length : response.data.totalElements || 0,
-      );
-    } catch (error) {
-      console.error(error);
-      showToast("error", t("attachment.error"), t("attachment.failed_to_load_attachments"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadAttachments();
-  }, [first, rows, referenceType, all, selectedReferenceType]);
+    const controller = new AbortController();
+    const page = Math.floor(first / rows);
+
+    const loadAttachments = async () => {
+      setLoading(true);
+      try {
+        const { data: response } = await AttachmentService.getPaginatedAttachments({
+          page,
+          size: rows,
+          sort: "id,desc",
+          referenceType: activeReferenceType,
+        }, controller.signal);
+        if (controller.signal.aborted) return;
+
+        setAttachments(response.data);
+        setTotalRecords(response.totalElements);
+        const lastPage = Math.max(0, response.totalPages - 1);
+        if (page > lastPage) setFirst(lastPage * rows);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        setAttachments([]);
+        setTotalRecords(0);
+        console.error(error);
+        showToast("error", t("attachment.error"), t("attachment.failed_to_load_attachments"));
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    void loadAttachments();
+    return () => controller.abort();
+  }, [first, rows, activeReferenceType, reloadCount, showToast, t]);
 
   const referenceTypeOptions = [
     { label: t("attachment.referenceTypeOptions.COMPANY"), value: "COMPANY" },
@@ -99,7 +109,7 @@ export const AttachmentList = ({
     try {
       await AttachmentService.delete(id);
       showToast("success", t("attachment.success"), t("attachment.attachment_deleted_successfully"));
-      loadAttachments();
+      refreshAttachments();
     } catch {
       showToast("error", t("attachment.error"), t("attachment.delete_failed"));
     }
@@ -132,10 +142,23 @@ export const AttachmentList = ({
 
   /* ================= HELPERS ================= */
 
-  const formatSize = (size: number) =>
-    size
-      ? `${(size / 1024).toFixed(2)} ${t("attachment.sizeUnitKb")}`
-      : t("common.notSpecified");
+  const language = i18n.resolvedLanguage ?? i18n.language;
+  const locale = language === "dr" ? "fa-AF" : language === "ps" ? "ps-AF" : language;
+  const sizeFormatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+
+  const formatSize = (bytes: number | null | undefined) => {
+    if (bytes == null || !Number.isFinite(bytes) || bytes < 0) {
+      return t("common.notSpecified");
+    }
+
+    let size = bytes;
+    let unit = 0;
+    while (size >= 1024 && unit < fileSizeUnitKeys.length - 1) {
+      size /= 1024;
+      unit += 1;
+    }
+    return `${sizeFormatter.format(size)} ${t(fileSizeUnitKeys[unit])}`;
+  };
 
   /* ================= FILE TEMPLATE ================= */
 
@@ -150,13 +173,12 @@ const fileTemplate = (rowData: any) => {
   const filePath = rowData.file || rowData.fileUrl || rowData.url || "";
   const fileUrl = filePath ? `${API_BASE_URL}${filePath}` : "#";
 
-  const fileType = (rowData.fileType || "").toLowerCase();
-  const fileSize = rowData.fileSize || 0;
+  const fileType = (rowData.fileType || "").trim().toLowerCase();
 
   /* ================= FILE ICON ================= */
-  const getFileIcon = () => {
+  const getFileInfo = () => {
     if (fileType.includes("pdf"))
-      return { icon: "pi pi-file-pdf", color: "text-red-500", bg: "bg-red-50" };
+      return { icon: "pi pi-file-pdf", color: "text-red-500", bg: "bg-red-50", label: t("attachment.fileTypePdf") };
 
     if (
       fileType.includes("image") ||
@@ -165,31 +187,37 @@ const fileTemplate = (rowData: any) => {
       fileType.includes("jpeg") ||
       fileType.includes("gif")
     )
-      return { icon: "pi pi-image", color: "text-green-500", bg: "bg-green-50" };
+      return { icon: "pi pi-image", color: "text-green-500", bg: "bg-green-50", label: t("attachment.type.IMAGE") };
 
-    if (fileType.includes("word") || fileType.includes("doc"))
-      return { icon: "pi pi-file-word", color: "text-blue-500", bg: "bg-blue-50" };
+    if (fileType.includes("word") || fileType === "doc" || fileType === "docx")
+      return { icon: "pi pi-file-word", color: "text-blue-500", bg: "bg-blue-50", label: t("certification.fileTypes.document") };
 
-    if (fileType.includes("excel") || fileType.includes("xls"))
+    if (fileType.includes("excel") || fileType.includes("xls") || fileType.includes("sheet"))
       return {
         icon: "pi pi-file-excel",
         color: "text-green-600",
         bg: "bg-green-50",
+        label: t("certification.fileTypes.spreadsheet"),
       };
 
     if (fileType.includes("zip") || fileType.includes("rar") || fileType.includes("7z"))
-      return { icon: "pi pi-box", color: "text-yellow-600", bg: "bg-yellow-50" };
+      return { icon: "pi pi-box", color: "text-yellow-600", bg: "bg-yellow-50", label: t("certification.fileTypes.archive") };
 
     if (fileType.includes("video"))
-      return { icon: "pi pi-video", color: "text-purple-500", bg: "bg-purple-50" };
+      return { icon: "pi pi-video", color: "text-purple-500", bg: "bg-purple-50", label: t("attachment.type.VIDEO") };
 
     if (fileType.includes("audio"))
-      return { icon: "pi pi-volume-up", color: "text-pink-500", bg: "bg-pink-50" };
+      return { icon: "pi pi-volume-up", color: "text-pink-500", bg: "bg-pink-50", label: t("attachment.type.AUDIO") };
 
-    return { icon: "pi pi-file", color: "text-gray-500", bg: "bg-gray-50" };
+    return {
+      icon: "pi pi-file",
+      color: "text-gray-500",
+      bg: "bg-gray-50",
+      label: t(fileType ? "certification.fileTypes.file" : "attachment.unknown"),
+    };
   };
 
-  const fileIcon = getFileIcon();
+  const fileInfo = getFileInfo();
 
   /* ================= DOWNLOAD FUNCTION ================= */
   const downloadFile = () => {
@@ -213,8 +241,8 @@ const fileTemplate = (rowData: any) => {
     <div className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg transition-all duration-200">
       
       {/* File Icon */}
-      <div className={`${fileIcon.bg} p-2 rounded-lg ${fileIcon.color}`}>
-        <i className={`${fileIcon.icon} text-lg`} />
+      <div className={`${fileInfo.bg} p-2 rounded-lg ${fileInfo.color}`}>
+        <i className={`${fileInfo.icon} text-lg`} />
       </div>
 
       {/* File Info */}
@@ -245,14 +273,14 @@ const fileTemplate = (rowData: any) => {
 
         {/* Metadata */}
         <div className="flex items-center gap-2 mt-1">
-          <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full">
-            {fileType.toUpperCase() || t("attachment.unknown").toUpperCase()}
+          <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-600 rounded-full" title={fileType || undefined}>
+            {fileInfo.label}
           </span>
 
           <span className="text-xs text-gray-400">•</span>
 
           <span className="text-xs text-gray-500">
-            {formatSize(fileSize)}
+            {formatSize(rowData.fileSize)}
           </span>
         </div>
       </div>
@@ -322,7 +350,7 @@ const fileTemplate = (rowData: any) => {
           raised
           label={t("attachment.refresh")}
           severity="info"
-          onClick={loadAttachments}
+          onClick={refreshAttachments}
           className="w-full sm:w-auto"
           text
         />
@@ -333,21 +361,12 @@ const fileTemplate = (rowData: any) => {
           fileName={t("attachment.list")}
           sheetName={t("attachment.list")}
           fetchAllData={async () => {
-            const res = all && selectedReferenceType
-              ? await AttachmentService.getAllByReferenceType(selectedReferenceType)
-              : all
-              ? await AttachmentService.getAll()
-              : referenceType
-              ? await AttachmentService.getAllByReferenceType(referenceType)
-              : await AttachmentService.getPaginatedAttachments({
-                  page: 0,
-                  size: totalRecords,
-                  sort: "id,desc",
-                });
-
-            return all || referenceType
-              ? res.data.data || res.data || []
-              : res.data.data;
+            if (activeReferenceType) {
+              const response = await AttachmentService.getAllByReferenceType(activeReferenceType);
+              return response.data.data;
+            }
+            const response = await AttachmentService.getAll();
+            return response.data;
           }}
         />
       </div>
@@ -429,8 +448,8 @@ const fileTemplate = (rowData: any) => {
       {createVisible && (
         <AttachmentCreate
           referenceType={referenceType as any}
-          onSuccess={async () => {
-            await loadAttachments();
+          onSuccess={() => {
+            refreshAttachments();
             navigate(
               referenceType === "STANDARD"
                 ? "/standard-attachment"

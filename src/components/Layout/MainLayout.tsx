@@ -170,9 +170,18 @@ export const MainLayout = () => {
               />
               <Route path="menu" element={<Menu />} />
               {/* <Route path="users/new" element={<UserRegistration />} /> */}
-              <Route path="users/view/:id" element={<ViewUserDetails />} />
-              <Route path="users/edit/:id" element={<EditUser />} />
-              <Route path="users/role/:id" element={<ViewDetails />} />
+              <Route
+                path="users/view/:id"
+                element={<ProtectedRoute permission="VIEW_USER"><ViewUserDetails /></ProtectedRoute>}
+              />
+              <Route
+                path="users/edit/:id"
+                element={<ProtectedRoute permission="UPDATE_USER"><EditUser /></ProtectedRoute>}
+              />
+              <Route
+                path="users/role/:id"
+                element={<ProtectedRoute permission="VIEW_ROLE"><ViewDetails /></ProtectedRoute>}
+              />
               <Route path="/roles" element={<RoleList />} />
               <Route path="/permissions" element={<PermissionList />} />
               <Route path="inspection-users" element={<InspectionUserList />} />

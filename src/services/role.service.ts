@@ -4,7 +4,7 @@ const USER_BASE = '/roles';
 
 export interface RoleAssignmentPayload {
   name: string;
-  permissions: { id: number }[];
+  permissions?: { id: number }[];
   menuIds: number[];
 }
 
