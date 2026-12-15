@@ -2592,7 +2592,12 @@
       "COMMITTEE_MEMBER": "Committee Member",
       "INSPECTOR": "Inspector",
       "INSPECTION_USERS": "Inspection Users",
-      "DATABASE_EXPERT": "Database Expert"
+      "ZONE_DEPUTY": "Zone Deputy",
+      "ZONE_USER": "Zone User",
+      "DATABASE_EXPERT": "Database Expert",
+      "DOCUMENT_CONTROLLER": "Document Controller",
+      "CUSTOMER_CARE_MANAGER": "Customer Care Manager",
+      "QUALITY_CERTIFICATION_VIEWER": "Quality Certification Viewer"
     },
     "columns": {
       "id": "ID",
@@ -2723,6 +2728,7 @@
     "DATABASE_EXPERT": "Database Expert",
     "COMPANY_ADMIN": "Company Admin",
     "CUSTOMER_CARE_MANAGER": "Customer Care Manager",
+    "QUALITY_CERTIFICATION_VIEWER": "Quality Certification Viewer",
     "COMITEEMEMBER": "Committee Member",
     "fields": {
       "roleName": "Role Name",
@@ -2815,6 +2821,8 @@
       "roleNameMinLength": "Role name must be at least 3 characters"
     },
     "INSPECTION_USERS": "Inspection Users",
+    "ROLE_ZONE_DEPUTY": "Zone Deputy",
+    "ROLE_ZONE_USER": "Zone User",
     "updated": "Role updated successfully."
   },
   "permissions": {

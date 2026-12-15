@@ -2538,7 +2538,12 @@
       "COMMITTEE_MEMBER": "د کمیټې غړی",
       "INSPECTOR": "تفتیش کوونکی",
       "INSPECTION_USERS": "د تفتیش کاروونکي",
-      "DATABASE_EXPERT": "د ډیټابېس متخصص"
+      "ZONE_DEPUTY": "د زون مرستیال",
+      "ZONE_USER": "د زون کاروونکی",
+      "DATABASE_EXPERT": "د ډیټابېس متخصص",
+      "DOCUMENT_CONTROLLER": "د اسنادو د کنټرول عمومي مدیر",
+      "CUSTOMER_CARE_MANAGER": "د پیرودونکو خدمتونو عمومي مدیر",
+      "QUALITY_CERTIFICATION_VIEWER": "د کیفي تصدیق‌نامو ریاست کاروونکی (یوازې کتنه)"
     },
     "passwordStrength": {
       "weak": "ضعیف",
@@ -3161,6 +3166,7 @@
     "DATABASE_EXPERT": "د ډیټابېس متخصص",
     "COMPANY_ADMIN": "د شرکت مدیر",
     "CUSTOMER_CARE_MANAGER": "د پیرودونکو خدمتونو عمومي مدیر",
+    "QUALITY_CERTIFICATION_VIEWER": "د کیفي تصدیق‌نامو ریاست کاروونکی (یوازې کتنه)",
     "COMITEEMEMBER": "د کمېټې غړی",
     "title": "د رولونو مدیریت",
     "total": "ټول",
@@ -3283,6 +3289,8 @@
       "permissionNote": "دلته د مینو ښکاره کېدل ټاکل کېږي؛ د پاڼو اجازې نه بدلېږي."
     },
     "INSPECTION_USERS": "د تفتیش کاروونکي",
+    "ROLE_ZONE_DEPUTY": "د زون مرستیال",
+    "ROLE_ZONE_USER": "د زون کاروونکی",
     "updated": "رول په بریالیتوب سره تازه شو"
   },
   "menu": {
